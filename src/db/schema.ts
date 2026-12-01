@@ -1,4 +1,4 @@
-import { pgTable, serial, text, varchar, pgEnum, boolean, integer, numeric, timestamp, uniqueIndex, AnyPgColumn } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, varchar, pgEnum, boolean, integer, numeric, timestamp, uniqueIndex, jsonb, AnyPgColumn } from 'drizzle-orm/pg-core';
 import { relations, InferSelectModel } from 'drizzle-orm';
 
 // --- Enums ---
@@ -250,6 +250,81 @@ export const pitchWinners = pgTable('pitch_winners', {
   userId: integer('user_id').references(() => users.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('pitch_winners_event_place_idx').on(t.competitionEventId, t.place)]);
+
+// --- Pitch competition command center ---
+/** Per-competition settings. Kept beside the event so older queries on the event table are unaffected. */
+export const pitchEventSettings = pgTable('pitch_event_settings', {
+  competitionEventId: integer('competition_event_id').primaryKey().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  location: text('location'),
+  eventTime: text('event_time'), // free text, e.g. "10:00 AM to 2:00 PM"
+  isPublished: boolean('is_published').notNull().default(false), // members can see it
+  applicationsOpenAt: timestamp('applications_open_at', { withTimezone: true }),
+  applicationsCloseAt: timestamp('applications_close_at', { withTimezone: true }),
+  applicationIntro: text('application_intro'), // shown at the top of the application form
+  schedule: text('schedule'), // day-of schedule, emailed to the people chosen to pitch
+  deckDueAt: timestamp('deck_due_at', { withTimezone: true }), // final pitch deck deadline
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One question on a competition's application form. */
+export const pitchQuestions = pgTable('pitch_questions', {
+  id: serial('id').primaryKey(),
+  competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull().default(0),
+  label: text('label').notNull(),
+  help: text('help'),
+  type: text('type').notNull().default('short'), // short | long | number | money | choice | yesno | file
+  options: text('options').array(), // for "choice"
+  required: boolean('required').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A member's application to one competition. One per member per competition. */
+export const pitchApplications = pgTable('pitch_applications', {
+  id: serial('id').primaryKey(),
+  competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  businessId: integer('business_id').references(() => businesses.id, { onDelete: 'set null' }),
+  businessName: text('business_name').notNull(),
+  status: text('status').notNull().default('submitted'), // submitted | accepted | waitlisted | declined
+  answers: jsonb('answers').$type<Record<string, string>>().notNull().default({}), // question id -> answer
+  submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  reviewedById: integer('reviewed_by_id').references(() => users.id, { onDelete: 'set null' }),
+  teamNotes: text('team_notes'), // staff only, never shown to the member
+  chosenNotifiedAt: timestamp('chosen_notified_at', { withTimezone: true }), // "you've been chosen" email sent
+  scheduleSentAt: timestamp('schedule_sent_at', { withTimezone: true }),
+  // Final pitch deck: one private file, locked once submitted.
+  deckFileName: text('deck_file_name'),
+  deckContentType: text('deck_content_type'),
+  deckSizeBytes: integer('deck_size_bytes'),
+  deckBlobPathname: text('deck_blob_pathname'),
+  deckSubmittedAt: timestamp('deck_submitted_at', { withTimezone: true }),
+}, (t) => [uniqueIndex('pitch_applications_event_user_idx').on(t.competitionEventId, t.userId)]);
+
+/** Files attached to an application. Stored privately; downloaded through /api/pitch/files/[id]. */
+export const pitchApplicationFiles = pgTable('pitch_application_files', {
+  id: serial('id').primaryKey(),
+  applicationId: integer('application_id').notNull().references(() => pitchApplications.id, { onDelete: 'cascade' }),
+  questionId: integer('question_id').references(() => pitchQuestions.id, { onDelete: 'set null' }),
+  label: text('label').notNull(),
+  fileName: text('file_name').notNull(),
+  contentType: text('content_type').notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  blobPathname: text('blob_pathname').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Photos members upload from a competition. */
+export const pitchPhotos = pgTable('pitch_photos', {
+  id: serial('id').primaryKey(),
+  competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  url: text('url').notNull(),
+  fileName: text('file_name').notNull(),
+  caption: text('caption'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
 
 // --- HTH curriculum cohorts + waitlist ---
 export const cohorts = pgTable('cohorts', {
@@ -513,6 +588,21 @@ export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
   }),
 }));
 
+export const pitchApplicationsRelations = relations(pitchApplications, ({ one, many }) => ({
+  user: one(users, { fields: [pitchApplications.userId], references: [users.id] }),
+  business: one(businesses, { fields: [pitchApplications.businessId], references: [businesses.id] }),
+  competitionEvent: one(pitchCompetitionEvents, { fields: [pitchApplications.competitionEventId], references: [pitchCompetitionEvents.id] }),
+  files: many(pitchApplicationFiles),
+}));
+
+export const pitchApplicationFilesRelations = relations(pitchApplicationFiles, ({ one }) => ({
+  application: one(pitchApplications, { fields: [pitchApplicationFiles.applicationId], references: [pitchApplications.id] }),
+}));
+
+export const pitchPhotosRelations = relations(pitchPhotos, ({ one }) => ({
+  user: one(users, { fields: [pitchPhotos.userId], references: [users.id] }),
+}));
+
 export const pitchWinnersRelations = relations(pitchWinners, ({ one }) => ({
   user: one(users, { fields: [pitchWinners.userId], references: [users.id] }),
   competitionEvent: one(pitchCompetitionEvents, { fields: [pitchWinners.competitionEventId], references: [pitchCompetitionEvents.id] }),
@@ -588,3 +678,9 @@ export const assignmentSubmissionsRelations = relations(assignmentSubmissions, (
   cohort: one(cohorts, { fields: [assignmentSubmissions.cohortId], references: [cohorts.id] }),
   gradedBy: one(users, { fields: [assignmentSubmissions.gradedById], references: [users.id], relationName: 'submission_grader' }),
 }));
+
+export type PitchEventSettings = InferSelectModel<typeof pitchEventSettings>;
+export type PitchQuestion = InferSelectModel<typeof pitchQuestions>;
+export type PitchApplication = InferSelectModel<typeof pitchApplications>;
+export type PitchApplicationFile = InferSelectModel<typeof pitchApplicationFiles>;
+export type PitchPhoto = InferSelectModel<typeof pitchPhotos>;

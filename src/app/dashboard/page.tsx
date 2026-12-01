@@ -5,6 +5,8 @@ import { businesses, clientIntakeForms, cohortWaitlist, users, cohorts, supportR
 import { requireUser } from "@/lib/auth";
 import WelcomeModal from "@/app/components/WelcomeModal";
 import { getFeaturedCohort } from "./hth-class/cohort-actions";
+import { eventsWithPhase, myApplications } from "@/lib/pitch-data";
+import { dateTime, eventTitle } from "@/lib/pitch";
 
 export const dynamic = "force-dynamic";
 
@@ -78,10 +80,34 @@ async function MemberHome({ userId, name }: { userId: number; name: string }) {
     { key: "w9", title: "Upload your W-9", body: "Required before we can send any funding or prize money. Stored privately.", href: "/dashboard/documents", cta: "Upload", done: hasW9 },
   ];
 
+  // Pitch competitions taking applications that this member hasn't applied to yet.
+  let openPitches: Awaited<ReturnType<typeof eventsWithPhase>> = [];
+  try {
+    const [events, mine] = await Promise.all([eventsWithPhase(), myApplications(userId)]);
+    const applied = new Set(mine.map((a) => a.competitionEventId));
+    openPitches = events.filter((e) => e.phase === "open" && !applied.has(e.event.id));
+  } catch (error) {
+    console.error("pitch banner failed:", error);
+  }
+
   const first = name.split(" ")[0] || "there";
   return (
     <div className="w-full max-w-5xl mx-auto">
       <WelcomeModal />
+      {openPitches.map(({ event, settings }) => (
+        <section key={event.id} className="mb-6 flex flex-col gap-4 rounded-2xl border-2 border-[#910000] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#910000]">Applications open</p>
+            <h2 className="mt-1 text-3xl leading-tight text-gray-900">{eventTitle(event.name)}</h2>
+            <p className="mt-1 text-gray-700">
+              You can apply now.{settings?.applicationsCloseAt ? ` Applications close ${dateTime(settings.applicationsCloseAt)}.` : ""}
+            </p>
+          </div>
+          <Link href={`/dashboard/pitch-competition/${event.id}`} className="shrink-0 rounded-lg bg-[#910000] px-6 py-3 text-center font-semibold text-white shadow-md hover:bg-[#7a0000]">
+            Apply now
+          </Link>
+        </section>
+      ))}
       <section className="relative overflow-hidden rounded-2xl bg-[#2b2b2b] hth-stripes text-white p-8 lg:p-12 hth-fade-up">
         <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#910000] opacity-50 blur-3xl" />
         <div className="relative">

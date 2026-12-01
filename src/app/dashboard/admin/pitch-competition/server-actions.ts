@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 import { eq, inArray, sql } from "drizzle-orm";
 import { getSession } from "@/app/login/actions";
 import { isStaff } from "@/lib/auth";
+import { pitchPhase, type PitchPhase } from "@/lib/pitch";
+import { applicationCounts, settingsByEvent } from "@/lib/pitch-data";
 
 export async function createPitchCompetitionEvent(event: {
   name: string;
@@ -81,6 +83,14 @@ export type PitchEventSummary = {
   businesses: number;
   chosen: number;
   isPast: boolean;
+  /** draft / upcoming / open / closed / past */
+  phase: PitchPhase;
+  location: string | null;
+  eventTime: string | null;
+  applications: number;
+  accepted: number;
+  applicationsOpenAt: Date | null;
+  applicationsCloseAt: Date | null;
 };
 
 /** A competition is past once its (end) date is before today. Undated ones count as upcoming. */
@@ -129,9 +139,11 @@ export async function getPitchDashboard(): Promise<{ upcoming: PitchEventSummary
   const session = await getSession();
   if (!session?.user || !isStaff(session.user)) return null;
 
-  const [events, winners, members, submissionRows, businessRows] = await Promise.all([
+  const [events, winners, settings, appCounts, members, submissionRows, businessRows] = await Promise.all([
     db.query.pitchCompetitionEvents.findMany(),
     winnersFor(),
+    settingsByEvent(),
+    applicationCounts(),
     memberIdsByEvent(),
     db.select({ eventId: pitchSubmissions.competitionEventId, count: sql<number>`count(*)::int` })
       .from(pitchSubmissions).groupBy(pitchSubmissions.competitionEventId),
@@ -156,6 +168,13 @@ export async function getPitchDashboard(): Promise<{ upcoming: PitchEventSummary
     businesses: businessesBy.get(e.id)?.count ?? 0,
     chosen: winners.filter((w) => w.competitionEventId === e.id).length + (businessesBy.get(e.id)?.chosen ?? 0),
     isPast: isPastEvent(e),
+    phase: pitchPhase(e, settings.get(e.id)),
+    location: settings.get(e.id)?.location ?? null,
+    eventTime: settings.get(e.id)?.eventTime ?? null,
+    applications: appCounts.get(e.id)?.total ?? 0,
+    accepted: appCounts.get(e.id)?.accepted ?? 0,
+    applicationsOpenAt: settings.get(e.id)?.applicationsOpenAt ?? null,
+    applicationsCloseAt: settings.get(e.id)?.applicationsCloseAt ?? null,
   }));
 
   const time = (e: PitchEventSummary) => (e.startDate ? new Date(e.startDate).getTime() : Number.POSITIVE_INFINITY);

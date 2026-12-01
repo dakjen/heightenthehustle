@@ -45,6 +45,7 @@ export default async function DashboardLayout({
     ...(isExternal ? [{ href: "/dashboard/support", label: "Get Support" }] : []),
     ...(isExternal ? [{ href: "/dashboard/documents", label: "My Documents" }] : []),
     ...(isExternal ? [{ href: "/dashboard/hth-class", label: "HTH Class" }] : []),
+    ...(isExternal ? [{ href: "/dashboard/pitch-competition", label: "Pitch Competition" }] : []),
     ...(isExternal ? [{ href: "/dashboard/intake-form", label: "Intake" }] : []),
   ];
 
