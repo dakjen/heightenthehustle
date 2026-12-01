@@ -22,7 +22,7 @@ export default function AuthShell({ title, subtitle, children }: AuthShellProps)
           Back
         </Link>
         <Link href="/">
-          <Image src="/hthlogo.png" alt="Heighten The Hustle" width={120} height={40} className="h-8 w-auto" />
+          <Image src="/hthlogo.png" alt="Heighten The Hustle" width={120} height={40} className="h-14 w-auto" />
         </Link>
       </header>
 

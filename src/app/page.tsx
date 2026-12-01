@@ -1,5 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const features = [
   { title: 'Classes', text: 'Take the Heighten The Hustle curriculum online: lessons, videos and homework, at your own pace or with your cohort.' },
@@ -16,6 +19,29 @@ const steps = [
   { n: '3', title: 'Get approved and sign in', text: 'We email you when you are approved. After that, your login works.' },
 ];
 
+const SITE = 'https://portal.heightenthehustle.net';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE}/#org`,
+      name: 'Heighten The Hustle',
+      url: SITE,
+      logo: `${SITE}/icon-512.png`,
+      description: 'A Project Community Capital program for small business owners: classes, funding, tools and a team in your corner.',
+      parentOrganization: { '@type': 'Organization', name: 'Project Community Capital' },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE}/#site`,
+      url: SITE,
+      name: 'Heighten The Hustle Member Portal',
+      publisher: { '@id': `${SITE}/#org` },
+    },
+  ],
+};
+
 const primaryBtn =
   'inline-block text-center px-6 py-3 bg-[#910000] text-white font-semibold rounded-lg shadow-md hover:bg-[#7a0000] hover:shadow-lg transition-all';
 const outlineBtn =
@@ -24,27 +50,31 @@ const outlineBtn =
 export default function Home() {
   return (
     <div className="min-h-screen bg-white text-[#171717]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Top bar */}
       <header className="sticky top-0 z-40 bg-[#2b2b2b]/95 backdrop-blur text-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-3 shrink-0">
+          <Link href="/" aria-label="Heighten The Hustle home" className="flex items-center gap-3 shrink-0">
             <Image src="/hthlogo.svg" alt="" width={64} height={80} priority className="h-14 w-auto scale-125" />
-            <span className="font-[family-name:var(--font-bebas-neue)] text-xl tracking-wide leading-none">
+            <span className="hidden sm:inline font-[family-name:var(--font-bebas-neue)] text-xl tracking-wide leading-none">
               Heighten The Hustle
             </span>
           </Link>
           <nav className="hidden md:flex items-center gap-8 text-sm text-gray-200">
-            <a href="#about" className="hover:text-white">About</a>
-            <a href="#inside" className="hover:text-white">What&apos;s inside</a>
-            <a href="#join" className="hover:text-white">How to join</a>
+            <a href="#about" className="py-3 hover:text-white">About</a>
+            <a href="#inside" className="py-3 hover:text-white">What&apos;s inside</a>
+            <a href="#join" className="py-3 hover:text-white">How to join</a>
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/login" className="px-4 py-2 text-sm font-semibold rounded-lg hover:bg-white/10 transition-colors">
+            <Link href="/login" className="px-3 sm:px-4 py-2.5 text-sm font-semibold rounded-lg hover:bg-white/10 transition-colors">
               Login
             </Link>
             <Link
               href="/create-account"
-              className="hidden sm:inline-block px-4 py-2 text-sm font-semibold rounded-lg bg-[#910000] hover:bg-[#7a0000] transition-colors"
+              className="px-3 sm:px-4 py-2.5 text-sm font-semibold rounded-lg bg-[#910000] hover:bg-[#7a0000] transition-colors"
             >
               Request an account
             </Link>
@@ -106,8 +136,8 @@ export default function Home() {
           </div>
           <div className="relative aspect-[4/3] rounded-2xl overflow-hidden shadow-xl bg-[#2b2b2b]">
             <Image
-              src="/pexels-equinox-digital-2152112432-37091310.jpg"
-              alt=""
+              src="/about.jpg"
+              alt="A business owner smiling while working on a laptop"
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover"
@@ -184,10 +214,12 @@ export default function Home() {
             <Image src="/hthlogo.svg" alt="" width={36} height={36} className="h-9 w-9" />
             <span>Heighten The Hustle, a Project Community Capital program</span>
           </div>
-          <div className="flex gap-6">
-            <Link href="/login" className="hover:text-white">Login</Link>
-            <Link href="/create-account" className="hover:text-white">Request an account</Link>
-            <Link href="/forgot-password" className="hover:text-white">Forgot password</Link>
+          <div className="flex flex-wrap gap-x-6">
+            <Link href="/privacy" className="py-3 hover:text-white">Privacy</Link>
+            <Link href="/terms" className="py-3 hover:text-white">Terms</Link>
+            <Link href="/login" className="py-3 hover:text-white">Login</Link>
+            <Link href="/create-account" className="py-3 hover:text-white">Request an account</Link>
+            <Link href="/forgot-password" className="py-3 hover:text-white">Forgot password</Link>
           </div>
         </div>
       </footer>

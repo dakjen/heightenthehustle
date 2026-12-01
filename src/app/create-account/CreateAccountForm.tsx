@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { createAccount } from "./actions";
 import AuthShell from "@/app/components/AuthShell";
@@ -29,6 +29,9 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 export default function CreateAccountForm({ pitchEvents }: { pitchEvents: PitchEventOption[] }) {
   const [state, formAction] = useActionState(createAccount, initialState);
+  // Set after the page loads, so the server can tell a person from a script.
+  const [startedAt, setStartedAt] = useState(0);
+  useEffect(() => setStartedAt(Date.now()), []);
   const success = Boolean(state.message && !state.error);
   const errors = state.fieldErrors ?? {};
 
@@ -46,6 +49,14 @@ export default function CreateAccountForm({ pitchEvents }: { pitchEvents: PitchE
         </div>
       ) : (
         <form action={formAction} className="space-y-8">
+          {/* Spam trap: hidden from people, filled in by bots. */}
+          <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+            <label>
+              Website
+              <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+            </label>
+          </div>
+          <input type="hidden" name="startedAt" value={startedAt} />
           <Group title="About you">
             <Field name="name" label="Full name" required>
               <input

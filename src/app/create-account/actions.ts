@@ -35,6 +35,15 @@ export async function createAccount(prevState: FormState, formData: FormData): P
   const pitchEventId = Number(pitchChoice);
   const pitchEventIds = Number.isInteger(pitchEventId) && pitchEventId > 0 ? [pitchEventId] : [];
 
+  // Spam checks: a filled trap field, or a form sent faster than a person can type it.
+  // Bots get the normal thank-you so they learn nothing.
+  const trap = ((formData.get("website") as string | null) ?? "").trim();
+  const startedAt = Number(formData.get("startedAt"));
+  const tooFast = Number.isFinite(startedAt) && startedAt > 0 && Date.now() - startedAt < 1500;
+  if (trap || tooFast) {
+    return { message: REQUEST_RECEIVED, error: "", businessName };
+  }
+
   const rate = hit(`signup:ip:${await clientIp()}`, SIGNUP_LIMIT_PER_IP, SIGNUP_WINDOW_MS);
   if (rate.limited) {
     return {
@@ -47,6 +56,12 @@ export async function createAccount(prevState: FormState, formData: FormData): P
   // Basic validation
   if (!name || !phone || !email || !password) {
     return { message: "", error: "All fields are required.", businessName }; // Include businessName in error state
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return { message: "", error: "Enter a valid email address.", fieldErrors: { email: "Enter a valid email address." }, businessName };
+  }
+  if (name.length > 120 || phone.length > 40 || (businessName?.length ?? 0) > 160 || pitchEventOther.length > 200) {
+    return { message: "", error: "One of your answers is too long. Please shorten it and try again.", businessName };
   }
   // The input carries minLength={8}; check it here too so the rule holds for
   // requests that don't come from our form.
@@ -101,6 +116,6 @@ export async function createAccount(prevState: FormState, formData: FormData): P
       return { message: REQUEST_RECEIVED, error: "", businessName };
     }
     console.error("Error creating account:", error);
-    return { message: "", error: "Failed to submit account request.", businessName }; // Include businessName in error state
+    return { message: "", error: "We couldn't send your request just now. Nothing was saved. Please try again in a few minutes.", businessName }; // Include businessName in error state
   }
 }
