@@ -20,6 +20,12 @@ function Panel({ title, count, empty, children }: { title: string; count: number
   );
 }
 
+function ordinal(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
 const STATUS_LABEL: Record<string, string> = { winner: "Chosen", participating: "Participating", assigned: "Assigned" };
 
 export default async function PitchEventPage({ params }: { params: Promise<{ eventId: string }> }) {
@@ -29,8 +35,9 @@ export default async function PitchEventPage({ params }: { params: Promise<{ eve
 
   const detail = await getPitchEventDetail(id);
   if (!detail) notFound();
-  const { event, isPast, people, submissions, businesses } = detail;
+  const { event, isPast, winners, people, submissions, businesses } = detail;
   const chosen = businesses.filter((b) => b.status === "winner");
+  const chosenCount = winners.length + chosen.length;
 
   return (
     <div className="space-y-8 p-6">
@@ -53,7 +60,7 @@ export default async function PitchEventPage({ params }: { params: Promise<{ eve
         {[
           { label: "Signed up", value: people.length },
           { label: "Submissions", value: submissions.length },
-          { label: "Chosen", value: chosen.length },
+          { label: "Chosen", value: chosenCount },
         ].map((s) => (
           <div key={s.label} className="hth-card p-5">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#606060]">{s.label}</p>
@@ -62,12 +69,19 @@ export default async function PitchEventPage({ params }: { params: Promise<{ eve
         ))}
       </section>
 
-      <Panel title="Who was chosen" count={chosen.length} empty="Nobody has been recorded as chosen for this competition yet.">
+      <Panel title="Who was chosen" count={chosenCount} empty="Nobody has been recorded as chosen for this competition yet.">
         <table className="w-full">
-          <thead className="bg-gray-50"><tr><th scope="col" className={th}>Business</th><th scope="col" className={th}>Owner</th></tr></thead>
+          <thead className="bg-gray-50"><tr><th scope="col" className={th}>Place</th><th scope="col" className={th}>Business</th><th scope="col" className={th}>Owner</th></tr></thead>
           <tbody className="divide-y divide-gray-200">
+            {winners.map((w) => (
+              <tr key={`w${w.id}`}>
+                <td className={`${td} font-semibold text-[#910000] whitespace-nowrap`}>{ordinal(w.place)} place</td>
+                <td className={`${td} font-semibold`}>{w.businessName}</td>
+                <td className={td}>{w.user ? w.user.name : <span className="text-[#606060]">No portal account</span>}</td>
+              </tr>
+            ))}
             {chosen.map((b) => (
-              <tr key={b.id}><td className={`${td} font-semibold`}>{b.business.businessName}</td><td className={td}>{b.business.ownerName}</td></tr>
+              <tr key={b.id}><td className={td}>—</td><td className={`${td} font-semibold`}>{b.business.businessName}</td><td className={td}>{b.business.ownerName}</td></tr>
             ))}
           </tbody>
         </table>

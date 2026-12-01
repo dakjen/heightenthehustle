@@ -1,7 +1,7 @@
 'use server';
 
 import { db } from "@/db";
-import { pitchCompetitionEvents, pitchSubmissions, businessToCompetition, users } from "@/db/schema";
+import { pitchCompetitionEvents, pitchSubmissions, businessToCompetition, pitchWinners, users } from "@/db/schema";
 import { revalidatePath } from "next/cache";
 import { eq, inArray, sql } from "drizzle-orm";
 import { getSession } from "@/app/login/actions";
@@ -110,13 +110,28 @@ async function memberIdsByEvent(): Promise<Map<number, number[]>> {
   return map;
 }
 
+/** Winners per competition. Returns nothing (rather than failing the page) if the winners table isn't there yet. */
+async function winnersFor(eventId?: number) {
+  try {
+    return await db.query.pitchWinners.findMany({
+      where: eventId ? eq(pitchWinners.competitionEventId, eventId) : undefined,
+      with: { user: { columns: { name: true, email: true } } },
+      orderBy: (w, { asc }) => [asc(w.place)],
+    });
+  } catch (error) {
+    console.warn("Pitch winners could not be read (has db:apply been run?):", error);
+    return [];
+  }
+}
+
 /** Every competition with its headline numbers, split into upcoming and past. Staff only. */
 export async function getPitchDashboard(): Promise<{ upcoming: PitchEventSummary[]; past: PitchEventSummary[] } | null> {
   const session = await getSession();
   if (!session?.user || !isStaff(session.user)) return null;
 
-  const [events, members, submissionRows, businessRows] = await Promise.all([
+  const [events, winners, members, submissionRows, businessRows] = await Promise.all([
     db.query.pitchCompetitionEvents.findMany(),
+    winnersFor(),
     memberIdsByEvent(),
     db.select({ eventId: pitchSubmissions.competitionEventId, count: sql<number>`count(*)::int` })
       .from(pitchSubmissions).groupBy(pitchSubmissions.competitionEventId),
@@ -139,7 +154,7 @@ export async function getPitchDashboard(): Promise<{ upcoming: PitchEventSummary
     signedUp: members.get(e.id)?.length ?? 0,
     submissions: submissionsBy.get(e.id) ?? 0,
     businesses: businessesBy.get(e.id)?.count ?? 0,
-    chosen: businessesBy.get(e.id)?.chosen ?? 0,
+    chosen: winners.filter((w) => w.competitionEventId === e.id).length + (businessesBy.get(e.id)?.chosen ?? 0),
     isPast: isPastEvent(e),
   }));
 
@@ -160,7 +175,8 @@ export async function getPitchEventDetail(eventId: number) {
   if (!event) return null;
 
   const memberIds = (await memberIdsByEvent()).get(eventId) ?? [];
-  const [people, submissions, businesses] = await Promise.all([
+  const [winners, people, submissions, businesses] = await Promise.all([
+    winnersFor(eventId),
     memberIds.length
       ? db.query.users.findMany({
           where: inArray(users.id, memberIds),
@@ -179,5 +195,5 @@ export async function getPitchEventDetail(eventId: number) {
     }),
   ]);
 
-  return { event, isPast: isPastEvent(event), people, submissions, businesses };
+  return { event, isPast: isPastEvent(event), winners, people, submissions, businesses };
 }

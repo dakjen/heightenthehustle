@@ -241,6 +241,16 @@ export const businessToCompetition = pgTable('business_to_competition', {
   status: text('status').default('assigned'), // e.g., 'assigned', 'participating', 'winner'
 });
 
+// Who was chosen at a pitch competition, and their place. A winner may not have a portal account.
+export const pitchWinners = pgTable('pitch_winners', {
+  id: serial('id').primaryKey(),
+  competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  place: integer('place').notNull(), // 1 = first place
+  businessName: text('business_name').notNull(),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('pitch_winners_event_place_idx').on(t.competitionEventId, t.place)]);
+
 // --- HTH curriculum cohorts + waitlist ---
 export const cohorts = pgTable('cohorts', {
   id: serial('id').primaryKey(),
@@ -501,6 +511,11 @@ export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
     fields: [enrollments.cohortId],
     references: [cohorts.id],
   }),
+}));
+
+export const pitchWinnersRelations = relations(pitchWinners, ({ one }) => ({
+  user: one(users, { fields: [pitchWinners.userId], references: [users.id] }),
+  competitionEvent: one(pitchCompetitionEvents, { fields: [pitchWinners.competitionEventId], references: [pitchCompetitionEvents.id] }),
 }));
 
 export const businessToCompetitionRelations = relations(businessToCompetition, ({ one }) => ({
