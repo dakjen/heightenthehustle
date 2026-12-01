@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/cron/sweep-uploads", "schedule": "30 8 * * *" }
+  ]
+}

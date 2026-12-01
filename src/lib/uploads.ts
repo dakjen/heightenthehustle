@@ -13,6 +13,7 @@
  * to private storage via `src/app/dashboard/documents/actions.ts`.
  */
 import { put } from "@vercel/blob";
+import { SENSITIVE_FILE_MESSAGE, looksLikeSensitiveFile } from "@/lib/document-rules";
 
 export const IMAGE_MAX_BYTES = 4 * 1024 * 1024; // 4 MB: these go through the server, which rejects requests over ~4.5 MB
 export const MATERIAL_MAX_BYTES = 4 * 1024 * 1024; // 4 MB through the server; larger files use direct uploads (src/lib/direct-uploads.ts)
@@ -62,6 +63,7 @@ export function checkUpload(file: File, kind: UploadKind): string | null {
   const rule = RULES[kind];
   if (file.size > rule.maxBytes) return rule.sizeMessage;
   if (!rule.types.has(file.type)) return rule.message;
+  if (looksLikeSensitiveFile(file.name)) return SENSITIVE_FILE_MESSAGE; // a W-9 must never get a public link
   return null;
 }
 

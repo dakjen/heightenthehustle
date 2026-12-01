@@ -1,10 +1,12 @@
 'use client';
 
 import { InferSelectModel } from "drizzle-orm";
-import { pitchSubmissions, users } from "@/db/schema";
+import { pitchSubmissions } from "@/db/schema";
 import Link from "next/link";
+import W9Badge from "@/app/components/W9Badge";
+import type { W9Status } from "@/lib/document-rules";
 
-type Submission = InferSelectModel<typeof pitchSubmissions> & { user: InferSelectModel<typeof users> };
+type Submission = InferSelectModel<typeof pitchSubmissions> & { user: { id: number; name: string; email: string }; w9Status: W9Status };
 
 interface SubmissionDetailClientPageProps {
   submission: Submission;
@@ -36,6 +38,13 @@ export default function SubmissionDetailClientPage({ submission }: SubmissionDet
             <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
               <dt className="text-sm font-medium text-gray-500">Submitter Email</dt>
               <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{submission.user.email}</dd>
+            </div>
+            <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+              <dt className="text-sm font-medium text-gray-500">W-9</dt>
+              <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                <W9Badge status={submission.w9Status} memberEmail={submission.user.email} />
+                <span className="ml-2 text-gray-500">Needed before any prize money is sent.</span>
+              </dd>
             </div>
             <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
               <dt className="text-sm font-medium text-gray-500">Submitted At</dt>

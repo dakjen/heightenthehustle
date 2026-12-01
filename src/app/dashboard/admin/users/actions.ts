@@ -3,7 +3,7 @@
 import { FormState } from "@/types/form-state";
 import { db } from "@/db";
 import { users, userRole } from "@/db/schema";
-import { eq, sql, asc, desc } from "drizzle-orm";
+import { and, eq, sql, asc, desc } from "drizzle-orm";
 import { getSession } from "@/app/login/actions";
 import { createSession } from "@/lib/session";
 import { hasPermission, requireAdmin } from "@/lib/auth";
@@ -13,6 +13,7 @@ import { validatePasswordStrength } from "@/lib/password";
 import { hashPassword } from "@/lib/password-hash";
 import { getAllBusinesses } from "../businesses/actions"; // Added import
 import { sendEmail, accountApprovedEmail, appUrl } from "@/lib/email";
+import { deleteUserAndDocuments } from "@/lib/documents";
 
 // Define a type for a single user with status (never carries the password hash)
 type UserWithStatus = SafeUser;
@@ -101,14 +102,22 @@ export async function rejectUser(userId: number): Promise<FormState> {
     return { message: "", error: "Unauthorized to reject users." };
   }
 
+  if (!Number.isInteger(userId)) {
+    return { message: "", error: "Invalid user ID." };
+  }
+
   try {
-    // Instead of setting status to 'rejected', delete the user
-    const deleteResult = await deleteUser(userId);
-    if (deleteResult.error) {
-      return { message: "", error: `Failed to reject and delete user: ${deleteResult.error}` };
+    // Rejecting deletes the request. Only a pending member sign-up can go this way, checked in
+    // the same statement, so an approver can't use it to delete a real account. Pending
+    // accounts can't sign in and can't be given documents, so there are no files to remove.
+    const removed = await db.delete(users)
+      .where(and(eq(users.id, userId), eq(users.status, 'pending'), eq(users.role, 'external')))
+      .returning({ id: users.id });
+    if (removed.length === 0) {
+      return { message: "", error: "That request was already approved or removed. Refresh the list." };
     }
     revalidatePath("/dashboard/admin/users");
-    return { message: "User rejected and deleted successfully!", error: "" };
+    return { message: "Request rejected and removed.", error: "" };
   } catch (error) {
     console.error("Error rejecting user:", error);
     return { message: "", error: "Failed to reject user." };
@@ -121,9 +130,15 @@ export async function deleteUser(userId: number): Promise<FormState> {
     return { message: "", error: "Unauthorized." };
   }
 
+  if (!Number.isInteger(userId)) {
+    return { message: "", error: "Invalid user ID." };
+  }
+
   try {
-    await db.delete(users).where(eq(users.id, userId));
+    // Their documents (W-9s included) go with them, files and all.
+    await deleteUserAndDocuments(userId, session.user);
     revalidatePath("/dashboard/admin/users");
+    revalidatePath("/dashboard/admin/documents");
     return { message: "User deleted successfully!", error: "" };
   } catch (error) {
     console.error("Error deleting user:", error);
@@ -182,6 +197,7 @@ export async function updateUserPermissions(prevState: FormState, formData: Form
   const canApproveRequests = formData.get("canApproveRequests") === "on"; // New checkbox value
   const canManageClasses = formData.get("canManageClasses") === "on"; // New checkbox value
   const canManageBusinesses = formData.get("canManageBusinesses") === "on"; // New checkbox value
+  const canViewSensitiveDocuments = formData.get("canViewSensitiveDocuments") === "on";
 
   if (isNaN(userId)) {
     return { message: "", error: "Invalid user ID." };
@@ -193,6 +209,7 @@ export async function updateUserPermissions(prevState: FormState, formData: Form
       canApproveRequests: canApproveRequests,
       canManageClasses: canManageClasses,
       canManageBusinesses: canManageBusinesses,
+      canViewSensitiveDocuments: canViewSensitiveDocuments,
     }).where(eq(users.id, userId));
 
     // If the updated user is the currently logged-in user, refresh their session

@@ -3,11 +3,13 @@
 import { useState, useTransition } from "react";
 import { upload } from "@vercel/blob/client";
 import type { DirectKind } from "@/lib/direct-uploads";
+import { SENSITIVE_FILE_MESSAGE, looksLikeSensitiveFile } from "@/lib/document-rules";
 
 const MB = 1024 * 1024;
 /** Files up to this size also fit through a normal form post (the host caps requests near 4.5 MB). */
 const SERVER_SAFE_BYTES = 3.5 * MB;
-class TooLarge extends Error {}
+/** A file we turn down outright (too big, or a W-9 headed for public storage): no form-post fallback. */
+class Refused extends Error {}
 
 /**
  * Form submit handler that uploads chosen files straight to storage before
@@ -41,8 +43,10 @@ export function useDirectUploadForm(formAction: (formData: FormData) => void, fi
         try {
           const res = await fetch(`/api/blob/upload?kind=${encodeURIComponent(kind)}`);
           if (!res.ok) throw new Error(res.status === 401 ? "Your session expired. Please sign in again." : "You can't upload here.");
-          const info = (await res.json()) as { prefix: string; access: "public" | "private"; maxBytes: number };
-          if (file.size > info.maxBytes) throw new TooLarge(`"${file.name}" is too large. The limit is ${info.maxBytes >= 1024 * MB ? `${Math.round(info.maxBytes / (1024 * MB))} GB` : `${Math.round(info.maxBytes / MB)} MB`}.`);
+          const info = (await res.json()) as { prefix: string; access: "public" | "private"; maxBytes: number; refuseSensitiveNames?: boolean };
+          // Checked here too so a W-9 never reaches public storage, even for a moment.
+          if (info.refuseSensitiveNames && looksLikeSensitiveFile(file.name)) throw new Refused(SENSITIVE_FILE_MESSAGE);
+          if (file.size > info.maxBytes) throw new Refused(`"${file.name}" is too large. The limit is ${info.maxBytes >= 1024 * MB ? `${Math.round(info.maxBytes / (1024 * MB))} GB` : `${Math.round(info.maxBytes / MB)} MB`}.`);
 
           const safeName = file.name.replace(/[^\w.-]+/g, "_").slice(-100);
           const blob = await upload(`${info.prefix}${Date.now()}-${safeName}`, file, {
@@ -57,8 +61,8 @@ export function useDirectUploadForm(formAction: (formData: FormData) => void, fi
           // Small files can still travel with the form itself, so a hiccup in the
           // direct upload never blocks them. Big ones have no other route.
           // The whole form post has to stay under the host's limit, so count every fallback file.
-          if (error instanceof TooLarge || fallbackBytes + file.size > SERVER_SAFE_BYTES) {
-            if (error instanceof TooLarge) throw error;
+          if (error instanceof Refused || fallbackBytes + file.size > SERVER_SAFE_BYTES) {
+            if (error instanceof Refused) throw error;
             const detail = error instanceof Error ? error.message : "";
             throw new Error(`"${file.name}" couldn't be uploaded${detail ? `: ${detail}` : "."} Please try again, and tell the HTH team if it keeps happening.`);
           }

@@ -67,6 +67,7 @@ export async function login(prevState: FormState, formData: FormData): Promise<F
       canMessageAdmins: true,
       canManageClasses: true,
       canManageBusinesses: true,
+      canViewSensitiveDocuments: true,
       isTransgender: true,
     },
   });

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { count, eq, and, gte, desc, sql } from "drizzle-orm";
+import { count, eq, and, gte, desc, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { businesses, clientIntakeForms, cohortWaitlist, users, cohorts, supportRequests, documents, resourceClicks, resources, individualMessages, assignmentSubmissions } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
@@ -68,7 +68,8 @@ async function MemberHome({ userId, name }: { userId: number; name: string }) {
     ? (await safeCount(db.select({ n: count() }).from(cohortWaitlist).where(and(eq(cohortWaitlist.cohortId, cohort.id), eq(cohortWaitlist.userId, userId))))) > 0
     : false;
   const profileDone = Boolean(me?.phone && (me.personalCity || me.profilePhotoUrl));
-  const hasW9 = (await safeCount(db.select({ n: count() }).from(documents).where(and(eq(documents.ownerId, userId), eq(documents.kind, "W-9"))))) > 0;
+  // A rejected W-9 doesn't count: the member still owes a corrected copy.
+  const hasW9 = (await safeCount(db.select({ n: count() }).from(documents).where(and(eq(documents.ownerId, userId), eq(documents.kind, "W-9"), ne(documents.status, "rejected"))))) > 0;
 
   const steps: Step[] = [
     { key: "intake", title: "Complete your intake form", body: "Tell us where your business is and what you need. Takes about 5 minutes.", href: "/dashboard/intake-form", cta: "Start", done: intake[0].n > 0 },
@@ -126,7 +127,7 @@ async function MemberHome({ userId, name }: { userId: number; name: string }) {
 
 async function AdminHome({ name, role }: { name: string; role: string }) {
   const since = new Date(Date.now() - 30 * 86_400_000);
-  const [pending, members, newMembers, activeMembers, intakes, waitlist, openCohorts, openSupport, clicksAll, clicks30, messages30, docs, submissions30, businessCount] = await Promise.all([
+  const [pending, members, newMembers, activeMembers, intakes, waitlist, openCohorts, openSupport, clicksAll, clicks30, messages30, docs, docsWaiting, submissions30, businessCount] = await Promise.all([
     safeCount(db.select({ n: count() }).from(users).where(eq(users.status, "pending"))),
     safeCount(db.select({ n: count() }).from(users).where(and(eq(users.role, "external"), eq(users.status, "approved")))),
     safeCount(db.select({ n: count() }).from(users).where(and(eq(users.role, "external"), gte(users.createdAt, since)))),
@@ -139,6 +140,7 @@ async function AdminHome({ name, role }: { name: string; role: string }) {
     safeCount(db.select({ n: count() }).from(resourceClicks).where(and(eq(resourceClicks.action, "open"), gte(resourceClicks.clickedAt, since)))),
     safeCount(db.select({ n: count() }).from(individualMessages).where(gte(individualMessages.timestamp, since))),
     safeCount(db.select({ n: count() }).from(documents)),
+    safeCount(db.select({ n: count() }).from(documents).where(eq(documents.status, "received"))),
     safeCount(db.select({ n: count() }).from(assignmentSubmissions).where(gte(assignmentSubmissions.submittedAt, since))),
     safeCount(db.select({ n: count() }).from(businesses).where(eq(businesses.isArchived, false))),
   ]);
@@ -171,7 +173,7 @@ async function AdminHome({ name, role }: { name: string; role: string }) {
     { label: "Resource opens", value: clicks30, hint: `${clicksAll} all time` },
     { label: "Messages", value: messages30, hint: "sent in last 30 days" },
     { label: "Homework turned in", value: submissions30, hint: "last 30 days" },
-    { label: "Documents", value: docs, hint: "W-9s, decks, etc. on file" },
+    { label: "Documents", value: docs, hint: `on file · ${docsWaiting} waiting for review` },
   ];
 
   return (

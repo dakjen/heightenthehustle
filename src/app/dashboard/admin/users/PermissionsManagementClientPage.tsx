@@ -44,7 +44,9 @@ export default function PermissionsManagementClientPage({ initialUsers }: Permis
       <div className="md:w-2/3 p-4 bg-white shadow-md rounded-lg">
         <h2 className="text-xl font-bold text-gray-900 mb-4">Manage Permissions</h2>
         {selectedUser ? (
-          <form action={permissionsFormAction} className="space-y-4">
+          // Keyed by user so the checkboxes reset to this person's permissions; otherwise
+          // they'd keep the previous person's ticks and saving would grant them silently.
+          <form key={selectedUser.id} action={permissionsFormAction} className="space-y-4">
             <input type="hidden" name="userId" value={selectedUser.id} />
             <p className="text-lg font-medium">Permissions for {selectedUser.name}:</p>
 
@@ -98,6 +100,22 @@ export default function PermissionsManagementClientPage({ initialUsers }: Permis
                 />
                 <span className="ml-2 text-gray-700">Can Manage Businesses</span>
               </label>
+            </div>
+            {/* Can open W-9s, IDs and financials (add-on: needs one of the permissions above to reach the admin area) */}
+            <div>
+              <label className="inline-flex items-center">
+                <input
+                  type="checkbox"
+                  name="canViewSensitiveDocuments"
+                  className="form-checkbox h-5 w-5 text-[#910000]"
+                  defaultChecked={selectedUser.canViewSensitiveDocuments}
+                />
+                <span className="ml-2 text-gray-700">Can Open W-9s, IDs and Financials</span>
+              </label>
+              <p className="ml-7 mt-1 text-xs text-gray-500">
+                These hold tax IDs, SSNs and members&apos; finances, so give this only to people who handle payments. Every open is logged.
+                It works together with one of the permissions above, which is what lets them reach Member Documents.
+              </p>
             </div>
             {/* Add more permission checkboxes here */}
 

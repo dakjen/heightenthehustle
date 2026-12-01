@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { getPitchCompetitionEvents, getPitchSubmissionsForEvent, createPitchCompetitionEvent } from "./server-actions";
 import { InferSelectModel } from "drizzle-orm";
-import { pitchCompetitionEvents, pitchSubmissions, users } from "@/db/schema";
+import { pitchCompetitionEvents, pitchSubmissions } from "@/db/schema";
 import Link from "next/link";
 import CreateEventModal from "./CreateEventModal"; // This will be created next
+import W9Badge from "@/app/components/W9Badge";
+import type { W9Status } from "@/lib/document-rules";
 
 type PitchEvent = InferSelectModel<typeof pitchCompetitionEvents>;
-type PitchSubmission = InferSelectModel<typeof pitchSubmissions> & { user: InferSelectModel<typeof users> };
+type PitchSubmission = InferSelectModel<typeof pitchSubmissions> & { user: { id: number; name: string; email: string }; w9Status: W9Status };
 
 interface PitchCompetitionClientPageProps {
   initialEvents: string;
@@ -58,6 +60,7 @@ export default function PitchCompetitionClientPage({ initialEvents }: PitchCompe
                 <tr>
                   <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Project Name</th>
                   <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitter</th>
+                  <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">W-9</th>
                   <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                 </tr>
               </thead>
@@ -70,6 +73,7 @@ export default function PitchCompetitionClientPage({ initialEvents }: PitchCompe
                       </Link>
                     </td>
                     <td className="px-3 py-3 break-words align-top text-sm text-gray-500">{submission.user.name}</td>
+                    <td className="px-3 py-3 align-top text-sm"><W9Badge status={submission.w9Status} memberEmail={submission.user.email} /></td>
                     <td className="px-3 py-3 break-words align-top text-sm text-gray-500">{new Date(submission.submittedAt).toLocaleDateString()}</td>
                   </tr>
                 ))}

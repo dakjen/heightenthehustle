@@ -1,4 +1,4 @@
-import { pgTable, serial, text, varchar, pgEnum, boolean, integer, numeric, timestamp, uniqueIndex, AnyPgColumn } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, varchar, pgEnum, boolean, integer, numeric, timestamp, uniqueIndex, index, AnyPgColumn } from 'drizzle-orm/pg-core';
 import { relations, InferSelectModel } from 'drizzle-orm';
 
 // --- Enums ---
@@ -19,6 +19,8 @@ export const supportStatusEnum = pgEnum('support_status', ['open', 'in_progress'
 export const resourceCategoryEnum = pgEnum('resource_category', ['Grants & Opportunities', 'Business Resources', 'Deals & Discounts']);
 export const submissionStatusEnum = pgEnum('submission_status', ['submitted', 'graded', 'returned']);
 export const documentKindEnum = pgEnum('document_kind', ['W-9', 'Pitch Deck', 'Business Plan', 'Financials', 'ID / Verification', 'Certification', 'Other']);
+export const documentStatusEnum = pgEnum('document_status', ['received', 'verified', 'rejected']);
+export const documentActionEnum = pgEnum('document_action', ['upload', 'view', 'download', 'verify', 'reject', 'delete', 'denied']);
 
 // --- Tables ---
 export const users = pgTable('users', {
@@ -47,6 +49,8 @@ export const users = pgTable('users', {
   canMessageAdmins: boolean('can_message_admins').notNull().default(false), // New permission for messaging admins
   canManageClasses: boolean('can_manage_classes').notNull().default(false), // New permission for managing classes
   canManageBusinesses: boolean('can_manage_businesses').notNull().default(false), // New permission for managing businesses
+  // Add-on for staff: open W-9s, IDs and financials. Grants no admin area on its own (see src/lib/documents.ts).
+  canViewSensitiveDocuments: boolean('can_view_sensitive_documents').notNull().default(false),
 });
 
 export const demographics = pgTable('demographics', {
@@ -314,10 +318,12 @@ export const resourceClicks = pgTable('resource_clicks', {
 });
 
 // --- Secure documents (private blob storage; served only through an authenticated route) ---
+// Who may open which kind is decided in src/lib/documents.ts.
 export const documents = pgTable('documents', {
   id: serial('id').primaryKey(),
+  // No cascade on purpose: deleting a member goes through deleteUserAndDocuments(), which also removes the files.
   ownerId: integer('owner_id').notNull().references(() => users.id),
-  businessId: integer('business_id').references(() => businesses.id),
+  businessId: integer('business_id').references(() => businesses.id, { onDelete: 'set null' }), // a deleted business only untags the file
   kind: documentKindEnum('kind').notNull(),
   title: text('title').notNull(),
   fileName: text('file_name').notNull(),
@@ -325,9 +331,39 @@ export const documents = pgTable('documents', {
   sizeBytes: integer('size_bytes').notNull(),
   blobPathname: text('blob_pathname').notNull(), // private blob key; never exposed to the client
   notes: text('notes'),
-  uploadedById: integer('uploaded_by_id').notNull().references(() => users.id), // member or admin on their behalf
+  uploadedById: integer('uploaded_by_id').references(() => users.id, { onDelete: 'set null' }), // member or admin on their behalf
+  status: documentStatusEnum('status').notNull().default('received'),
+  reviewedById: integer('reviewed_by_id').references(() => users.id, { onDelete: 'set null' }),
+  reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  reviewNote: text('review_note'), // shown to the member, e.g. why a W-9 was rejected
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  uniqueIndex('documents_blob_pathname_idx').on(t.blobPathname), // one row per stored file
+  index('documents_owner_idx').on(t.ownerId),
+  index('documents_kind_idx').on(t.kind),
+]);
+
+/**
+ * Every upload, view, download, review and delete of a document, and every
+ * refused attempt to open one. No foreign keys on purpose: the trail has to
+ * outlive the document, its owner and the person who opened it, so names are
+ * copied in at the time.
+ */
+export const documentAccessLog = pgTable('document_access_log', {
+  id: serial('id').primaryKey(),
+  documentId: integer('document_id').notNull(),
+  ownerId: integer('owner_id').notNull(),
+  kind: documentKindEnum('kind').notNull(),
+  action: documentActionEnum('action').notNull(),
+  actorId: integer('actor_id').notNull(),
+  actorName: text('actor_name').notNull(),
+  ip: text('ip'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index('document_access_log_document_idx').on(t.documentId),
+  index('document_access_log_owner_idx').on(t.ownerId),
+  index('document_access_log_created_idx').on(t.createdAt),
+]);
 
 // --- Password resets ---
 /**
@@ -391,6 +427,7 @@ export type SupportRequest = InferSelectModel<typeof supportRequests>;
 export type Resource = InferSelectModel<typeof resources>;
 export type ResourceClick = InferSelectModel<typeof resourceClicks>;
 export type SecureDocument = InferSelectModel<typeof documents>;
+export type DocumentAccessLogEntry = InferSelectModel<typeof documentAccessLog>;
 export type CohortWaitlistEntry = InferSelectModel<typeof cohortWaitlist>;
 export type PasswordResetToken = InferSelectModel<typeof passwordResetTokens>;
 
@@ -549,6 +586,7 @@ export const documentsRelations = relations(documents, ({ one }) => ({
   owner: one(users, { fields: [documents.ownerId], references: [users.id], relationName: 'document_owner' }),
   business: one(businesses, { fields: [documents.businessId], references: [businesses.id] }),
   uploadedBy: one(users, { fields: [documents.uploadedById], references: [users.id], relationName: 'document_uploader' }),
+  reviewedBy: one(users, { fields: [documents.reviewedById], references: [users.id], relationName: 'document_reviewer' }),
 }));
 
 export const lessonProgressRelations = relations(lessonProgress, ({ one }) => ({

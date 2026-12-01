@@ -1,10 +1,11 @@
 "use client";
 
 import { useDirectUploadForm } from "@/app/components/useDirectUploadForm";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { uploadDocument } from "./actions";
 import { FormState } from "@/types/form-state";
 import { Field, FormSection, SubmitButton, FormError, FormSuccess, inputClass, fileInputClass, invalidProps } from "@/app/components/form";
+import { SENSITIVE_ACCEPT, needsPdfOrPhoto } from "@/lib/document-rules";
 
 interface Props {
   kinds: readonly string[];
@@ -12,11 +13,16 @@ interface Props {
   /** Admin uploading on a member's behalf. */
   ownerId?: number;
   ownerName?: string;
+  /** Preselect a type, e.g. "W-9" from the missing-W-9 list. */
+  defaultKind?: string;
 }
 
-export default function DocumentUploadForm({ kinds, businesses, ownerId, ownerName }: Props) {
+export default function DocumentUploadForm({ kinds, businesses, ownerId, ownerName, defaultKind = "" }: Props) {
   const [state, formAction] = useActionState<FormState, FormData>(uploadDocument, { message: "" });
-  const { onSubmit, busy, progress, uploadError } = useDirectUploadForm(formAction, { file: "document" });
+  const [kind, setKind] = useState(defaultKind);
+  const strict = needsPdfOrPhoto(kind);
+  // W-9s and IDs go through the stricter upload kind: PDF or photo, 15 MB, checked again on the server.
+  const { onSubmit, busy, progress, uploadError } = useDirectUploadForm(formAction, { file: strict ? "sensitive-document" : "document" });
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -27,13 +33,13 @@ export default function DocumentUploadForm({ kinds, businesses, ownerId, ownerNa
         description="Stored privately. Only you and the HTH team can open it."
       >
         <Field name="kind" label="Document type" required error={errors.kind}>
-          <select id="kind" name="kind" required defaultValue="" className={inputClass} {...invalidProps("kind", errors)}>
+          <select id="kind" name="kind" required value={kind} onChange={(e) => setKind(e.target.value)} className={inputClass} {...invalidProps("kind", errors)}>
             <option value="" disabled>Choose one…</option>
             {kinds.map((k) => <option key={k} value={k}>{k}</option>)}
           </select>
         </Field>
         <Field name="title" label="Name" required error={errors.title} hint="e.g. 2026 W-9, Spring pitch deck">
-          <input id="title" name="title" type="text" required className={inputClass} {...invalidProps("title", errors)} />
+          <input id="title" name="title" type="text" required maxLength={200} className={inputClass} {...invalidProps("title", errors)} />
         </Field>
         {businesses.length > 0 && (
           <Field name="businessId" label="Related business" hideOptional>
@@ -43,11 +49,24 @@ export default function DocumentUploadForm({ kinds, businesses, ownerId, ownerNa
             </select>
           </Field>
         )}
-        <Field name="file" label="File" required error={errors.file} hint="Documents, spreadsheets, decks, images, audio or video. Up to 250 MB." className={businesses.length > 0 ? "" : "sm:col-span-2"}>
-          <input id="file" name="file" type="file" required className={fileInputClass} {...invalidProps("file", errors)} />
+        <Field
+          name="file"
+          label="File"
+          required
+          error={errors.file}
+          hint={strict ? "A PDF, or a clear photo of every page (PNG, JPG, WebP or HEIC). Up to 15 MB." : "Documents, spreadsheets, decks, images, audio or video. Up to 250 MB."}
+          className={businesses.length > 0 ? "" : "sm:col-span-2"}
+        >
+          <input id="file" name="file" type="file" required accept={strict ? SENSITIVE_ACCEPT : undefined} className={fileInputClass} {...invalidProps("file", errors)} />
         </Field>
-        <Field name="notes" label="Notes" error={errors.notes} className="sm:col-span-2">
-          <input id="notes" name="notes" type="text" placeholder="Anything the team should know about this file" className={inputClass} />
+        <Field
+          name="notes"
+          label="Notes"
+          error={errors.notes}
+          hint={strict ? "Don't type your SSN or tax ID here. It's already on the form." : undefined}
+          className="sm:col-span-2"
+        >
+          <input id="notes" name="notes" type="text" maxLength={1000} placeholder="Anything the team should know about this file" className={inputClass} />
         </Field>
         <div className="sm:col-span-2 space-y-3">
           <FormError message={uploadError || state.error} />

@@ -37,6 +37,7 @@ export interface UserSession {
   canMessageAdmins: boolean;
   canManageClasses: boolean;
   canManageBusinesses: boolean;
+  canViewSensitiveDocuments: boolean;
 }
 
 export interface SessionPayload extends JWTPayload {
@@ -80,6 +81,7 @@ export function toSessionUser(user: UserSession): UserSession {
     canMessageAdmins: user.canMessageAdmins,
     canManageClasses: user.canManageClasses,
     canManageBusinesses: user.canManageBusinesses,
+    canViewSensitiveDocuments: user.canViewSensitiveDocuments,
   };
 }
 
@@ -133,6 +135,7 @@ const currentAccount = cache(async (id: number) => {
       hasBusinessProfile: true, personalAddress: true, personalCity: true, personalState: true,
       personalZipCode: true, profilePhotoUrl: true, isOptedOut: true, isTransgender: true,
       canApproveRequests: true, canMessageAdmins: true, canManageClasses: true, canManageBusinesses: true,
+      canViewSensitiveDocuments: true,
     },
   });
 });

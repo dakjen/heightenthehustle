@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const kind = new URL(request.url).searchParams.get("kind");
   if (!isDirectKind(kind) || !mayUpload(session.user, kind)) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
   const rule = DIRECT_KINDS[kind];
-  return NextResponse.json({ prefix: directPrefix(kind, session.user.id), access: rule.access, maxBytes: rule.maxBytes });
+  return NextResponse.json({ prefix: directPrefix(kind, session.user.id), access: rule.access, maxBytes: rule.maxBytes, refuseSensitiveNames: Boolean(rule.refuseSensitiveNames) });
 }
 
 /**

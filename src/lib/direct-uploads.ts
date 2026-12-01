@@ -15,8 +15,9 @@ import { head, del } from "@vercel/blob";
 import type { UserSession } from "@/lib/session";
 import { hasPermission } from "@/lib/auth";
 import { chosenFile, checkUpload, uploadPublicFile, type UploadKind } from "@/lib/uploads";
+import { SENSITIVE_FILE_MESSAGE, SENSITIVE_MAX_BYTES, SENSITIVE_TYPES, looksLikeSensitiveFile } from "@/lib/document-rules";
 
-export type DirectKind = "document" | "submission" | "course-material" | "business-material" | "image";
+export type DirectKind = "document" | "sensitive-document" | "submission" | "course-material" | "business-material" | "image";
 
 const MB = 1024 * 1024;
 
@@ -53,13 +54,17 @@ interface KindRule {
   types: string[];
   /** Staff permission required to upload this kind. */
   permission?: "canManageClasses";
+  /** Public kinds members upload: refuse files named like a W-9 or an ID (see looksLikeSensitiveFile). */
+  refuseSensitiveNames?: boolean;
 }
 
 export const DIRECT_KINDS: Record<DirectKind, KindRule> = {
-  image: { access: "public", maxBytes: 25 * MB, types: IMAGES },
+  image: { access: "public", maxBytes: 25 * MB, types: IMAGES, refuseSensitiveNames: true },
   document: { access: "private", maxBytes: 250 * MB, types: FILES },
+  /** W-9s and IDs: a PDF or a photo, nothing else. uploadDocument also checks the file's bytes. */
+  "sensitive-document": { access: "private", maxBytes: SENSITIVE_MAX_BYTES, types: SENSITIVE_TYPES },
   submission: { access: "private", maxBytes: 250 * MB, types: FILES },
-  "business-material": { access: "public", maxBytes: 250 * MB, types: FILES },
+  "business-material": { access: "public", maxBytes: 250 * MB, types: FILES, refuseSensitiveNames: true },
   "course-material": { access: "public", maxBytes: 1024 * MB, types: FILES, permission: "canManageClasses" },
 };
 
@@ -90,13 +95,22 @@ export interface ClaimedUpload {
   fileName: string;
 }
 
+export interface ClaimOptions {
+  /**
+   * True when a record already points at this file. Such a file is refused and
+   * never deleted, so a replayed reference can't attach one stored file to two
+   * records, or get a file that's in use removed.
+   */
+  isTaken?: (pathname: string) => Promise<boolean>;
+}
+
 /**
  * Reads the `<field>__blob` reference a direct-upload form posts and verifies it.
  * Returns null when the form didn't use a direct upload for that field,
  * `{ error }` when the reference is not acceptable, or the stored file's details
  * (size and type come from storage, never from the browser).
  */
-export async function claimUpload(formData: FormData, field: string, kind: DirectKind, userId: number): Promise<ClaimedUpload | { error: string } | null> {
+export async function claimUpload(formData: FormData, field: string, kind: DirectKind, userId: number, options: ClaimOptions = {}): Promise<ClaimedUpload | { error: string } | null> {
   const raw = formData.get(`${field}__blob`);
   if (typeof raw !== "string" || !raw) return null;
 
@@ -113,12 +127,19 @@ export async function claimUpload(formData: FormData, field: string, kind: Direc
 
   const rule = DIRECT_KINDS[kind];
   try {
+    if (options.isTaken && (await options.isTaken(pathname))) {
+      return { error: "That upload has already been used. Please choose the file again." };
+    }
     const meta = await head(pathname);
     if (meta.size > rule.maxBytes || (meta.contentType && !typeAllowed(meta.contentType, rule.types))) {
       await del(pathname).catch(() => undefined);
       return { error: meta.size > rule.maxBytes ? `File must be ${Math.round(rule.maxBytes / MB)} MB or smaller.` : "That file type isn't accepted here." };
     }
     const fileName = typeof ref.name === "string" && ref.name ? ref.name.slice(0, 200) : pathname.split("/").pop() ?? "file";
+    if (rule.refuseSensitiveNames && (looksLikeSensitiveFile(fileName) || looksLikeSensitiveFile(pathname))) {
+      await del(pathname).catch(() => undefined);
+      return { error: SENSITIVE_FILE_MESSAGE };
+    }
     return { pathname: meta.pathname, url: meta.url, size: meta.size, contentType: meta.contentType || "application/octet-stream", fileName };
   } catch (error) {
     console.error("claimUpload: could not verify upload:", error);

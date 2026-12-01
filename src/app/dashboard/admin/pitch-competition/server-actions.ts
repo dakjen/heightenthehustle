@@ -6,6 +6,10 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { getSession } from "@/app/login/actions";
 import { isStaff } from "@/lib/auth";
+import { w9StatusFor } from "@/lib/documents";
+
+// Only what the pages show. A whole user row would carry the password hash to the browser.
+const submitterColumns = { id: true, name: true, email: true } as const;
 
 export async function createPitchCompetitionEvent(event: {
   name: string;
@@ -36,22 +40,28 @@ export async function getPitchCompetitionEvents() {
 export async function getPitchSubmissionsForEvent(eventId: number) {
   const session = await getSession();
   if (!session?.user || !isStaff(session.user)) return []; // staff only
-  return await db.query.pitchSubmissions.findMany({
+  const submissions = await db.query.pitchSubmissions.findMany({
     where: eq(pitchSubmissions.competitionEventId, eventId),
     with: {
-      user: true, // Include user details with each submission
+      user: { columns: submitterColumns },
     },
     orderBy: (submissions, { desc }) => [desc(submissions.submittedAt)],
   });
+  // Prize money needs a W-9, so show each submitter's standing (status only, never the file).
+  const w9 = await w9StatusFor([...new Set(submissions.map((s) => s.userId))]);
+  return submissions.map((s) => ({ ...s, w9Status: w9[s.userId] ?? "missing" }));
 }
 
 export async function getSubmissionById(submissionId: number) {
   const session = await getSession();
   if (!session?.user || !isStaff(session.user)) return null; // staff only
-  return await db.query.pitchSubmissions.findFirst({
+  const submission = await db.query.pitchSubmissions.findFirst({
     where: eq(pitchSubmissions.id, submissionId),
     with: {
-      user: true, // Include user details
+      user: { columns: submitterColumns },
     },
   });
+  if (!submission) return null;
+  const w9 = await w9StatusFor([submission.userId]);
+  return { ...submission, w9Status: w9[submission.userId] ?? "missing" };
 }
