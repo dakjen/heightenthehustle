@@ -1,9 +1,9 @@
 'use server';
 
 import { db } from "@/db";
-import { pitchCompetitionEvents, pitchSubmissions } from "@/db/schema";
+import { pitchCompetitionEvents, pitchSubmissions, businessToCompetition, users } from "@/db/schema";
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { getSession } from "@/app/login/actions";
 import { isStaff } from "@/lib/auth";
 
@@ -18,8 +18,16 @@ export async function createPitchCompetitionEvent(event: {
     throw new Error("Unauthorized: Only admins can create competition events.");
   }
 
+  const name = event.name?.trim();
+  if (!name) throw new Error("Give the competition a name.");
+  const startDate = event.startDate ? new Date(event.startDate) : undefined;
+  if (startDate && Number.isNaN(startDate.getTime())) throw new Error("That date isn't valid.");
+
   await db.insert(pitchCompetitionEvents).values({
-    ...event,
+    name,
+    description: event.description?.trim() || undefined,
+    startDate,
+    endDate: event.endDate ? new Date(event.endDate) : startDate,
     createdById: session.user.id,
   });
 
@@ -54,4 +62,122 @@ export async function getSubmissionById(submissionId: number) {
       user: true, // Include user details
     },
   });
+}
+
+// ---------------------------------------------------------------------------
+// Read-only dashboard data
+// ---------------------------------------------------------------------------
+
+export type PitchEventSummary = {
+  id: number;
+  name: string;
+  description: string | null;
+  startDate: Date | null;
+  endDate: Date | null;
+  /** Members who named this competition on their account request or intake form. */
+  signedUp: number;
+  submissions: number;
+  /** Businesses recorded against the competition, and how many of those are marked as winners. */
+  businesses: number;
+  chosen: number;
+  isPast: boolean;
+};
+
+/** A competition is past once its (end) date is before today. Undated ones count as upcoming. */
+function isPastEvent(event: { startDate: Date | null; endDate: Date | null }): boolean {
+  const last = event.endDate ?? event.startDate;
+  if (!last) return false;
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  return new Date(last).getTime() < startOfToday.getTime();
+}
+
+/** Ids of the members linked to each competition (account request + intake form), de-duplicated. */
+async function memberIdsByEvent(): Promise<Map<number, number[]>> {
+  const result = await db.execute(sql`
+    SELECT s.event_id AS "eventId", array_agg(DISTINCT s.user_id) AS "userIds"
+    FROM (
+      SELECT u.id AS user_id, unnest(u.pitch_event_ids) AS event_id FROM users u WHERE u.status <> 'rejected'
+      UNION
+      SELECT f.user_id, unnest(f.pitch_event_ids) FROM client_intake_forms f
+    ) s
+    GROUP BY s.event_id
+  `);
+  const map = new Map<number, number[]>();
+  for (const row of result.rows as { eventId: number; userIds: number[] }[]) {
+    map.set(Number(row.eventId), (row.userIds ?? []).map(Number));
+  }
+  return map;
+}
+
+/** Every competition with its headline numbers, split into upcoming and past. Staff only. */
+export async function getPitchDashboard(): Promise<{ upcoming: PitchEventSummary[]; past: PitchEventSummary[] } | null> {
+  const session = await getSession();
+  if (!session?.user || !isStaff(session.user)) return null;
+
+  const [events, members, submissionRows, businessRows] = await Promise.all([
+    db.query.pitchCompetitionEvents.findMany(),
+    memberIdsByEvent(),
+    db.select({ eventId: pitchSubmissions.competitionEventId, count: sql<number>`count(*)::int` })
+      .from(pitchSubmissions).groupBy(pitchSubmissions.competitionEventId),
+    db.select({
+      eventId: businessToCompetition.competitionEventId,
+      count: sql<number>`count(*)::int`,
+      chosen: sql<number>`count(*) filter (where ${businessToCompetition.status} = 'winner')::int`,
+    }).from(businessToCompetition).groupBy(businessToCompetition.competitionEventId),
+  ]);
+
+  const submissionsBy = new Map(submissionRows.map((r) => [r.eventId, r.count]));
+  const businessesBy = new Map(businessRows.map((r) => [r.eventId, r]));
+
+  const all: PitchEventSummary[] = events.map((e) => ({
+    id: e.id,
+    name: e.name,
+    description: e.description,
+    startDate: e.startDate,
+    endDate: e.endDate,
+    signedUp: members.get(e.id)?.length ?? 0,
+    submissions: submissionsBy.get(e.id) ?? 0,
+    businesses: businessesBy.get(e.id)?.count ?? 0,
+    chosen: businessesBy.get(e.id)?.chosen ?? 0,
+    isPast: isPastEvent(e),
+  }));
+
+  const time = (e: PitchEventSummary) => (e.startDate ? new Date(e.startDate).getTime() : Number.POSITIVE_INFINITY);
+  return {
+    // Soonest first, undated last. Most recent past one first.
+    upcoming: all.filter((e) => !e.isPast).sort((a, b) => time(a) - time(b)),
+    past: all.filter((e) => e.isPast).sort((a, b) => time(b) - time(a)),
+  };
+}
+
+/** Everything recorded about one competition, for the read-only detail page. Staff only. */
+export async function getPitchEventDetail(eventId: number) {
+  const session = await getSession();
+  if (!session?.user || !isStaff(session.user)) return null;
+
+  const event = await db.query.pitchCompetitionEvents.findFirst({ where: eq(pitchCompetitionEvents.id, eventId) });
+  if (!event) return null;
+
+  const memberIds = (await memberIdsByEvent()).get(eventId) ?? [];
+  const [people, submissions, businesses] = await Promise.all([
+    memberIds.length
+      ? db.query.users.findMany({
+          where: inArray(users.id, memberIds),
+          columns: { id: true, name: true, email: true, phone: true, businessName: true, status: true },
+          orderBy: (u, { asc }) => [asc(u.name)],
+        })
+      : Promise.resolve([]),
+    db.query.pitchSubmissions.findMany({
+      where: eq(pitchSubmissions.competitionEventId, eventId),
+      with: { user: { columns: { name: true, email: true } } },
+      orderBy: (s, { desc }) => [desc(s.submittedAt)],
+    }),
+    db.query.businessToCompetition.findMany({
+      where: eq(businessToCompetition.competitionEventId, eventId),
+      with: { business: { columns: { id: true, businessName: true, ownerName: true } } },
+    }),
+  ]);
+
+  return { event, isPast: isPastEvent(event), people, submissions, businesses };
 }
