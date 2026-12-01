@@ -1,90 +1,196 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+const features = [
+  { title: 'Classes', text: 'Take the Heighten The Hustle curriculum online: lessons, videos and homework, at your own pace or with your cohort.' },
+  { title: 'Funding & resources', text: 'Grants, capital opportunities and tools our team gathers for members, in one place.' },
+  { title: 'Your business profile', text: 'Keep the details of each business you run on file so our team knows how to help.' },
+  { title: 'Direct line to the team', text: 'Message us or ask for support. You get an email whenever someone replies.' },
+  { title: 'Your documents', text: 'Store the paperwork you need for applications and find it again when it counts.' },
+  { title: 'Pitch competition', text: 'Sign up for HTH pitch events and build toward your business plan pitch.' },
+];
+
+const steps = [
+  { n: '1', title: 'Request an account', text: 'Tell us who you are and a little about your business. It takes a few minutes.' },
+  { n: '2', title: 'Our team reviews it', text: 'A person on the Heighten The Hustle team looks at every request. Nobody gets in automatically.' },
+  { n: '3', title: 'Get approved and sign in', text: 'We email you when you are approved. After that, your login works.' },
+];
+
+const primaryBtn =
+  'inline-block text-center px-6 py-3 bg-[#910000] text-white font-semibold rounded-lg shadow-md hover:bg-[#7a0000] hover:shadow-lg transition-all';
+const outlineBtn =
+  'inline-block text-center px-6 py-3 font-semibold rounded-lg border-2 transition-all';
+
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
-      {/* Brand panel */}
-      <section className="relative lg:w-1/2 bg-[#2b2b2b] text-white flex flex-col justify-between p-8 lg:p-14 overflow-hidden">
-        {/* Background photo with a dark gradient so the copy stays readable */}
+    <div className="min-h-screen bg-white text-[#171717]">
+      {/* Top bar */}
+      <header className="sticky top-0 z-40 bg-[#2b2b2b]/95 backdrop-blur text-white">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-3 shrink-0">
+            <Image src="/hthlogo.svg" alt="" width={64} height={80} priority className="h-14 w-auto scale-125" />
+            <span className="font-[family-name:var(--font-bebas-neue)] text-xl tracking-wide leading-none">
+              Heighten The Hustle
+            </span>
+          </Link>
+          <nav className="hidden md:flex items-center gap-8 text-sm text-gray-200">
+            <a href="#about" className="hover:text-white">About</a>
+            <a href="#inside" className="hover:text-white">What&apos;s inside</a>
+            <a href="#join" className="hover:text-white">How to join</a>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link href="/login" className="px-4 py-2 text-sm font-semibold rounded-lg hover:bg-white/10 transition-colors">
+              Login
+            </Link>
+            <Link
+              href="/create-account"
+              className="hidden sm:inline-block px-4 py-2 text-sm font-semibold rounded-lg bg-[#910000] hover:bg-[#7a0000] transition-colors"
+            >
+              Request an account
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="relative bg-[#2b2b2b] text-white overflow-hidden">
         <Image
           src="/hero.jpg"
           alt=""
           fill
           priority
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="object-cover object-center opacity-60"
+          sizes="100vw"
+          className="object-cover object-[center_20%] opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#2b2b2b] via-[#2b2b2b]/70 to-[#2b2b2b]/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#2b2b2b] via-[#2b2b2b]/85 to-[#2b2b2b]/20" />
         <div className="absolute inset-0 hth-stripes" />
         <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-[#910000] opacity-40 blur-3xl" />
-        <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-[#910000] opacity-30 blur-3xl" />
 
-        <div className="relative hth-fade-up">
-          <Image src="/hthlogo.svg" alt="Heighten The Hustle" width={220} height={220} priority />
-        </div>
-
-        <div className="relative mt-12 lg:mt-0">
-          <p className="text-[#ff8a8a] uppercase tracking-[0.3em] text-xs font-semibold mb-4 hth-fade-up hth-fade-up-delay-1">
-            Business Portal
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-24 lg:py-32">
+          <p className="text-[#ff8a8a] uppercase tracking-[0.3em] text-xs font-semibold mb-4 hth-fade-up">
+            Member Portal
           </p>
-          <h1 className="text-6xl lg:text-8xl leading-[0.9] hth-fade-up hth-fade-up-delay-1">
-            Elevate<br />your<br /><span className="text-[#ff5c5c]">hustle.</span>
+          <h1 className="text-6xl sm:text-7xl lg:text-8xl leading-[0.9] hth-fade-up hth-fade-up-delay-1">
+            Elevate your <span className="text-[#ff5c5c]">hustle.</span>
           </h1>
-          <p className="mt-6 max-w-md text-lg text-gray-200 hth-fade-up hth-fade-up-delay-2">
-            Heighten The Hustle is a Project Community Capital program that helps small business owners grow, with funding, classes, tools and a team in your corner.
+          <p className="mt-6 max-w-xl text-lg text-gray-100 hth-fade-up hth-fade-up-delay-2">
+            Heighten The Hustle helps small business owners grow, with classes, funding, tools and a team in your corner. This portal is where members do the work.
           </p>
-          <p className="mt-3 max-w-md text-base text-gray-300 hth-fade-up hth-fade-up-delay-2">
-            This portal is the members&apos; home base: take your classes, find funding, keep your business details in one place and message our team.
+          <div className="mt-8 flex flex-col sm:flex-row gap-3 hth-fade-up hth-fade-up-delay-3">
+            <Link href="/create-account" className={primaryBtn}>
+              Request an account
+            </Link>
+            <Link href="/login" className={`${outlineBtn} border-white text-white hover:bg-white hover:text-[#2b2b2b]`}>
+              Member login
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-gray-300 hth-fade-up hth-fade-up-delay-3">
+            Accounts are approved by our team before you can sign in.
           </p>
         </div>
-
-        <div className="relative mt-12 lg:mt-0 hth-accent-bar w-32 hth-fade-up hth-fade-up-delay-3" />
       </section>
 
-      {/* Action panel */}
-      <section className="flex-1 flex items-center justify-center p-8 lg:p-14 bg-[#f6f6f6]">
-        <div className="w-full max-w-md hth-card p-8 lg:p-10 hth-fade-up hth-fade-up-delay-2">
-          <h2 className="text-4xl text-gray-900 mb-2">Welcome back</h2>
-          <p className="text-[#606060] mb-5">
-            Already a member? Sign in to manage your businesses, connect with our team and access HTH benefits.
-          </p>
-          <Link
-            href="/login"
-            className="block w-full text-center px-6 py-3 bg-[#910000] text-white font-semibold rounded-lg shadow-md hover:bg-[#7a0000] hover:shadow-lg transition-all"
-          >
-            Login
-          </Link>
-
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <h2 className="text-2xl text-gray-900 mb-2">New here?</h2>
-            <p className="text-[#606060] mb-4">
-              The portal is for approved members only. Request an account and someone from our team will review it. You can sign in once we approve you, and we&apos;ll email you when that happens.
+      {/* About */}
+      <section id="about" className="scroll-mt-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div>
+            <p className="text-[#910000] uppercase tracking-[0.3em] text-xs font-semibold mb-3">Who we are</p>
+            <h2 className="text-4xl lg:text-5xl leading-none mb-5">A program built for people already doing the work</h2>
+            <p className="text-lg text-[#4b4b4b] mb-4">
+              Heighten The Hustle is a Project Community Capital program for small business owners. We pair a business curriculum with funding opportunities, practical tools and a team you can reach.
             </p>
+            <p className="text-lg text-[#4b4b4b]">
+              The portal is the members&apos; home base. It is where you take your classes, keep your business information current, find resources and talk with us.
+            </p>
+            <div className="mt-6 hth-accent-bar w-32" />
+          </div>
+          <div className="relative aspect-[4/3] rounded-2xl overflow-hidden shadow-xl bg-[#2b2b2b]">
+            <Image
+              src="/pexels-equinox-digital-2152112432-37091310.jpg"
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* What's inside */}
+      <section id="inside" className="scroll-mt-16 bg-[#f6f6f6]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 lg:py-24">
+          <p className="text-[#910000] uppercase tracking-[0.3em] text-xs font-semibold mb-3">What&apos;s inside</p>
+          <h2 className="text-4xl lg:text-5xl leading-none mb-10">What members get in the portal</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {features.map((f) => (
+              <div key={f.title} className="hth-card p-6">
+                <div className="h-1 w-10 bg-[#910000] rounded mb-4" />
+                <h3 className="text-2xl mb-2">{f.title}</h3>
+                <p className="text-[#4b4b4b]">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How to join */}
+      <section id="join" className="scroll-mt-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 lg:py-24">
+          <p className="text-[#910000] uppercase tracking-[0.3em] text-xs font-semibold mb-3">How to join</p>
+          <h2 className="text-4xl lg:text-5xl leading-none mb-4">Access is by approval</h2>
+          <p className="max-w-2xl text-lg text-[#4b4b4b] mb-10">
+            The portal is for approved members only. You request an account, and you can sign in once someone from our team lets you in.
+          </p>
+          <ol className="grid md:grid-cols-3 gap-5">
+            {steps.map((s) => (
+              <li key={s.n} className="rounded-2xl border border-[#e8e8e8] p-6">
+                <div className="h-11 w-11 rounded-full bg-[#910000] text-white flex items-center justify-center font-[family-name:var(--font-bebas-neue)] text-2xl mb-4">
+                  {s.n}
+                </div>
+                <h3 className="text-2xl mb-2">{s.title}</h3>
+                <p className="text-[#4b4b4b]">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Closing call to action */}
+      <section className="relative bg-[#910000] text-white overflow-hidden">
+        <div className="absolute inset-0 hth-stripes" />
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <h2 className="text-4xl lg:text-5xl leading-none mb-2">Ready to get started?</h2>
+            <p className="text-lg text-white/90">Request your account today. Already approved? Sign in.</p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
               href="/create-account"
-              className="block w-full text-center px-6 py-3 bg-white text-[#910000] font-semibold rounded-lg border-2 border-[#910000] hover:bg-[#910000] hover:text-white transition-all"
+              className="inline-block text-center px-6 py-3 bg-white text-[#910000] font-semibold rounded-lg shadow-md hover:bg-[#f6e9e9] transition-all"
             >
               Request an account
             </Link>
-          </div>
-
-          <div className="mt-8 pt-6 border-t border-gray-200 grid grid-cols-3 gap-4 text-center">
-            <div>
-              <p className="text-2xl text-[#910000]">Funding</p>
-              <p className="text-xs text-[#606060]">Grants &amp; capital</p>
-            </div>
-            <div>
-              <p className="text-2xl text-[#910000]">Classes</p>
-              <p className="text-xs text-[#606060]">HTH curriculum</p>
-            </div>
-            <div>
-              <p className="text-2xl text-[#910000]">Network</p>
-              <p className="text-xs text-[#606060]">Mentors &amp; peers</p>
-            </div>
+            <Link href="/login" className={`${outlineBtn} border-white text-white hover:bg-white hover:text-[#910000]`}>
+              Member login
+            </Link>
           </div>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="bg-[#2b2b2b] text-gray-300">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm">
+          <div className="flex items-center gap-3">
+            <Image src="/hthlogo.svg" alt="" width={36} height={36} className="h-9 w-9" />
+            <span>Heighten The Hustle, a Project Community Capital program</span>
+          </div>
+          <div className="flex gap-6">
+            <Link href="/login" className="hover:text-white">Login</Link>
+            <Link href="/create-account" className="hover:text-white">Request an account</Link>
+            <Link href="/forgot-password" className="hover:text-white">Forgot password</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
