@@ -251,6 +251,39 @@ export const pitchWinners = pgTable('pitch_winners', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('pitch_winners_event_place_idx').on(t.competitionEventId, t.place)]);
 
+// --- Partners and referrals ---
+/** An outside business HTH sends members to. Shown on the Resources page when published. */
+export const partners = pgTable('partners', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  specialty: text('specialty'), // short label, e.g. "Bookkeeping" or "Small business law"
+  description: text('description'),
+  url: text('url'),
+  contactName: text('contact_name'),
+  contactEmail: text('contact_email'), // where "you have a referral" emails go
+  contactUserId: integer('contact_user_id').references(() => users.id, { onDelete: 'set null' }), // their portal login, if they have one
+  acceptsReferrals: boolean('accepts_referrals').notNull().default(true), // false = link only
+  isPublished: boolean('is_published').notNull().default(false),
+  position: integer('position').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A member asking to be referred to a partner. The team sends it on; only then can the partner see it. */
+export const partnerReferrals = pgTable('partner_referrals', {
+  id: serial('id').primaryKey(),
+  partnerId: integer('partner_id').notNull().references(() => partners.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  businessId: integer('business_id').references(() => businesses.id, { onDelete: 'set null' }),
+  businessName: text('business_name').notNull(),
+  message: text('message'), // what the member needs
+  status: text('status').notNull().default('requested'), // requested | sent | contacted | closed | declined
+  teamNote: text('team_note'), // staff only
+  partnerNote: text('partner_note'), // written by the partner, seen by staff
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 // --- Lesson quizzes and certificates ---
 export type QuizQuestion = { q: string; options: string[]; answer: number; why: string };
 
@@ -622,6 +655,17 @@ export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
   }),
 }));
 
+export const partnersRelations = relations(partners, ({ one, many }) => ({
+  contactUser: one(users, { fields: [partners.contactUserId], references: [users.id] }),
+  referrals: many(partnerReferrals),
+}));
+
+export const partnerReferralsRelations = relations(partnerReferrals, ({ one }) => ({
+  partner: one(partners, { fields: [partnerReferrals.partnerId], references: [partners.id] }),
+  user: one(users, { fields: [partnerReferrals.userId], references: [users.id] }),
+  business: one(businesses, { fields: [partnerReferrals.businessId], references: [businesses.id] }),
+}));
+
 export const pitchApplicationsRelations = relations(pitchApplications, ({ one, many }) => ({
   user: one(users, { fields: [pitchApplications.userId], references: [users.id] }),
   business: one(businesses, { fields: [pitchApplications.businessId], references: [businesses.id] }),
@@ -720,3 +764,5 @@ export type PitchApplicationFile = InferSelectModel<typeof pitchApplicationFiles
 export type PitchPhoto = InferSelectModel<typeof pitchPhotos>;
 export type Certificate = InferSelectModel<typeof certificates>;
 export type QuizResult = InferSelectModel<typeof quizResults>;
+export type Partner = InferSelectModel<typeof partners>;
+export type PartnerReferral = InferSelectModel<typeof partnerReferrals>;
