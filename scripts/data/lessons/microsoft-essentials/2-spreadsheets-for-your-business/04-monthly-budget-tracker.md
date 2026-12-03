@@ -123,3 +123,26 @@ You are done when you have a saved tracker with planned and actual income and ex
 ## What you walk away with
 
 A reusable budget tracker that shows planned and actual income and expenses, totals each section, and tells you what is left at the end of the month.
+
+## Quiz
+
+1. Sharp Lines Barbershop planned $250 for supplies and spent $315. The Difference column shows 65 on that row. How do you read it?
+- [ ] He has $65 left in the supplies budget
+- [x] He spent $65 over the plan on supplies
+- [ ] He earned $65 more than planned
+- [ ] He saved $65 compared with last month
+> Why: Difference is actual minus planned. For an expense, a positive difference means spending went over the plan.
+
+2. You need to add a new expense category to the tracker. Where does the new row go?
+- [ ] Right below the Total expenses row
+- [ ] At the bottom, under the Remaining balance row
+- [x] Inside the expense section, above the total row
+- [ ] In a new column beside the Actual column
+> Why: A category added below the total row never reaches the total, so spending looks lower than it is. Insert it inside the section, then check that the SUM range grew to include it.
+
+3. The barbershop's income difference is 160 and its expense difference is 25. What should the remaining balance difference show if the totals agree?
+- [ ] 185
+- [ ] 160
+- [ ] 110
+- [x] 135
+> Why: The income difference minus the expense difference should equal the remaining balance difference. Here, 160 minus 25 is 135.

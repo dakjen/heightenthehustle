@@ -93,3 +93,26 @@ One caution: people who contact you offering to get your account back for a fee 
 ## What you walk away with
 
 Tighter privacy settings, a process for impersonation and account recovery through official channels, and a written incident plan.
+
+## Quiz
+
+1. Someone is going to help with posts on your business page. How do you give them access?
+- [ ] Share your password and change it when they leave
+- [x] Add them through the platform's official roles feature
+- [ ] Sign in on their phone yourself so they never see the password
+- [ ] Have them post for the business from a personal account
+> Why: Roles let you remove someone's access in one click when they leave. The lesson says not to share your password.
+
+2. Customers say they got strange messages from an account with your business name spelled slightly differently. What does the lesson say to do?
+- [ ] Message the fake account and tell it to stop
+- [ ] Pay a recovery service to get it taken down
+- [x] Take screenshots, then report it through the platform's report option
+- [ ] Take your real page down until the fake one is gone
+> Why: The lesson says not to argue with the fake account. Take screenshots, report it with the platform's own report option, and post a notice on your real page.
+
+3. Your page password stopped working, and a stranger messages offering to get the account back for a fee. What do you do?
+- [x] Use the official recovery option on the platform's own sign-in page
+- [ ] Pay, but only after they show proof of past recoveries
+- [ ] Pay half now and the rest once you are back in
+- [ ] Set up a new page and leave the old one alone
+> Why: Platforms do not charge to recover an account. The lesson says people offering recovery for a fee are running a second fraud.

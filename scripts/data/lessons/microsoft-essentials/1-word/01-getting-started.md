@@ -94,3 +94,26 @@ You are done when you have a saved one-page file with a title, three headings bu
 ## What you walk away with
 
 A formatted, saved one-page profile of your business, ready to paste into forms or send on request, plus three habits that carry into everything you write: heading styles, one clean font, and consistent spacing.
+
+## Quiz
+
+1. You want every section label on your profile in your brand color, and you want them to keep matching. What is the fastest way?
+- [ ] Select each label and change its color one at a time
+- [x] Right-click Heading 1 in the Styles gallery, choose Modify, and pick the color
+- [ ] Make each label bold and a size bigger in that color
+- [ ] Select all the text on the page and change the font color
+> Why: Modifying the Heading 1 style updates every heading together. Bold, oversized labels have to be fixed by hand and rarely match.
+
+2. The profile for Marisol's Mobile Detailing has three blank lines above one section and one above another. How do you even out the page?
+- [ ] Add blank lines until every gap looks the same
+- [ ] Shrink the font size so the gaps are less noticeable
+- [ ] Press Enter twice after every paragraph from now on
+- [x] Delete the extra blank lines and use the Line and Paragraph Spacing button
+> Why: Blank lines move every time the text above them changes. The lesson sets 1.15 line spacing and the same space after each paragraph for the whole page at once.
+
+3. You are about to write a new one-page profile in a blank document. Which order gets a finished, even page fastest?
+- [x] Type all the words first, then format the page in one pass
+- [ ] Format each line as you type it so nothing is missed
+- [ ] Pick a font for each section, then type the text under it
+- [ ] Set the spacing for each paragraph as you finish writing it
+> Why: The lesson says to get the words down plainly and then style them in one pass. Formatting line by line doubles the time and leaves the page uneven.

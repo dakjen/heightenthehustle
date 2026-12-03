@@ -109,3 +109,26 @@ You are done when you have a saved file with four headings and five rows of expe
 ## What you walk away with
 
 A working, saved expense list with one purchase per row.
+
+## Quiz
+
+1. Fresh Start Cleaning spent $40 on gas on 3/5/2026. How should that purchase go into the expense list?
+- [ ] Gas $40 typed together in the Item cell
+- [x] Gas under Item and 40.00 alone under Amount
+- [ ] Gas under Item and $40.00 with the dollar sign under Amount
+- [ ] Gas under Item and 40 dollars under Amount
+> Why: Amounts go in as plain numbers in their own cell, with no dollar sign and no words. The spreadsheet cannot add an amount that shares a cell with text.
+
+2. Your supplies total looks low. Some rows are labeled Supply and others Supplies. What do you do?
+- [ ] Leave it, since the spreadsheet groups similar words
+- [ ] Add a second column for the other spelling
+- [x] Pick one spelling and correct the rows that differ
+- [ ] Retype the amounts in those rows as plain numbers
+> Why: The spreadsheet counts Supply and Supplies as two different categories, so the total comes up short. The lesson says to spell each category the same way every time.
+
+3. The item "Cleaning spray and cloths" looks cut off in its cell. What is the quickest fix?
+- [x] Double-click the line between the column letters at the top
+- [ ] Shorten the item name until it fits the cell
+- [ ] Double-click the cell and press Enter again
+- [ ] Move the rest of the words into the next cell
+> Why: Cut-off words mean the column is too narrow. Double-clicking the line between two column letters widens the column to fit.

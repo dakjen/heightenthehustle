@@ -97,3 +97,26 @@ When you finish, you have one finished, professional PDF your business did not h
 ## What you walk away with
 
 A repeatable way to produce any business document, and one finished PDF made with a template, an AI draft, and your own facts and voice.
+
+## Quiz
+
+1. You finished a one-page overview in Google Docs and a property manager wants it today. How do you send it?
+- [ ] Share the Google Doc link so they see the latest version
+- [ ] Download it as a Word file and attach that
+- [ ] Paste the text into the body of an email
+- [x] Open File, choose Download, pick PDF, and send that
+> Why: A PDF looks the same on every device and cannot be changed by the other person. The lesson says to always send a PDF.
+
+2. AI's draft of your deep clean description says you clean inside the oven. You do not. What do you do?
+- [x] Correct the description to match what you deliver
+- [ ] Leave it in, since it makes the service sound thorough
+- [ ] Add a line saying details may vary by job
+- [ ] Keep it and explain the difference if a customer asks
+> Why: Customers will hold you to what is written. The lesson says to fix every detail to match what you really do.
+
+3. AI returns full paragraphs for your $20-off spring detailing flyer. What does the lesson say to do?
+- [ ] Shrink the font until the paragraphs fit the page
+- [x] Tell it to cut down to a headline and short points
+- [ ] Spread the paragraphs across both sides of the flyer
+- [ ] Keep the paragraphs and drop the photo to make room
+> Why: A flyer is read in about three seconds. The lesson says if AI gives you paragraphs, tell it to cut: one headline, three short points, one way to reach you.

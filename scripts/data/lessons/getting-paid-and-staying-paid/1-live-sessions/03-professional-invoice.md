@@ -105,3 +105,26 @@ You finish with a reusable invoice template in your business's name, and most pe
 ## What you walk away with
 
 A finished invoice template with every element that gets you paid, and a real invoice sent or ready to send.
+
+## Quiz
+
+1. Your last invoice from the template was 1007 and you are switching to QuickBooks. What number goes on your first QuickBooks invoice?
+- [ ] 1001, a clean start in the new system
+- [x] 1008, continuing the same sequence
+- [ ] 1007, so the two systems line up
+- [ ] 1, since it is the first one in QuickBooks
+> Why: The lesson says to continue the same sequence, so 1007 is followed by 1008. That way no two invoices ever share a number.
+
+2. Bright Path Cleaning is billing Oak Street Dental $825 for March. How should the work appear on the invoice?
+- [ ] One line reading "Services" with the $825 total
+- [ ] One line naming all three services with the $825 total
+- [ ] A short note saying the amount matches the quote
+- [x] Each service on its own line with quantity, price and line total
+> Why: The lesson says a lump-sum line invites questions and questions hold up payment. Four visits at $150 each does not need explaining.
+
+3. You are filling in an invoice dated March 31 and get to the due date field. What goes there?
+- [x] A specific calendar date, such as April 14
+- [ ] Nothing, so the customer can pay when it suits them
+- [ ] The words "due soon" to keep the tone friendly
+- [ ] The words "due this month" to allow some room
+> Why: The lesson says to write an actual calendar date every time. A blank or vague due date means the invoice is never late and never feels urgent.

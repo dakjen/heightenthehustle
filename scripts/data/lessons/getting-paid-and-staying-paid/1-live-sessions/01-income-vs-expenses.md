@@ -115,3 +115,26 @@ You finish with one number, your rough profit, and a date for separating your ac
 ## What you walk away with
 
 Your real rough profit for the last 30 days, a list of charges you had forgotten, and a commitment to one business bank account.
+
+## Quiz
+
+1. Tasha deposited $3,800 last month and the business cost $1,450 to run. Which number should she price and pay herself from?
+- [ ] $3,800, the total customers paid her
+- [ ] $1,450, the total cost of doing the work
+- [x] $2,350, what is left after expenses
+- [ ] $2,650, deposits minus helper pay, supplies and gas
+> Why: Income minus expenses is profit, and $3,800 - $1,450 = $2,350. The lesson calls profit the number the business lives on.
+
+2. In a slow month you moved money from your own savings into the business. Where does it go when you total your last 30 days?
+- [x] Out of the income column, because no customer paid it for work
+- [ ] Under Money In, since it landed in the account
+- [ ] Under Money In, with a note that it came from savings
+- [ ] Under Money Out, as a cost of running the business
+> Why: Only money customers paid for your work counts as income. Counting savings or loans makes a slow month look healthy.
+
+3. Your card reader takes its fee before the deposit lands. How do you record a card sale?
+- [ ] Record the deposit amount as income and leave the fee out
+- [x] Record what the customer paid as income and the fee as an expense
+- [ ] Record the deposit as income and add up fees once a year
+- [ ] Record the fee as a discount off the price you charged
+> Why: The lesson says to record the full customer payment as income and the fee as an expense. That way you can see what accepting cards costs you.

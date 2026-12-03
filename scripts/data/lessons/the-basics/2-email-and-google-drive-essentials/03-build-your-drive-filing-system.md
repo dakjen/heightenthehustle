@@ -110,3 +110,26 @@ When you finish, you have a complete folder structure with five real files in it
 ## What you walk away with
 
 A master business folder in Drive with five drawers, a naming rule that sorts itself, and the daily habit that lets you put your hands on any business document in ten seconds.
+
+## Quiz
+
+1. You scan your city business license with the Drive app on your phone. Which drawer does it go in?
+- [ ] 02 Money
+- [x] 03 Legal & Admin
+- [ ] 04 Marketing
+- [ ] 05 Operations
+> Why: Legal & Admin holds your business license, registration papers, tax ID letter, insurance, and permits. The test is whether the file is proof the business is legal.
+
+2. Reed Law Office emails you a signed agreement. What does the lesson's daily habit say to do?
+- [ ] Upload it to Drive now and sort it into a folder at the end of the week
+- [ ] Keep it in Gmail, since search will bring it up later
+- [x] Save it to their client folder and rename it before closing the email
+- [ ] Save it to 05 Operations under the name it arrived with
+> Why: The rule is that a file arrives, it goes in Drive, named, that day. For a signed agreement, that means the client's folder and a new name before you close the email.
+
+3. You scan a December 2025 supplies receipt from Home Depot. Which file name will line up in time order with the rest of your files?
+- [ ] Dec 2025 Receipt Supplies - Home Depot
+- [ ] 12-2025 Receipt Supplies - Home Depot
+- [ ] Receipt Supplies - Home Depot - 2025-12
+- [x] 2025-12 Receipt Supplies - Home Depot
+> Why: The naming rule is Date - What - Who, with the year in front and the month as two digits. Written that way, files sort in time order on their own.

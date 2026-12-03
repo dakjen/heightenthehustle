@@ -99,3 +99,26 @@ Finished result: a complete, public LinkedIn profile you would be glad for a cus
 ## What you walk away with
 
 A finished LinkedIn profile with a clear headshot, a headline that sells, a three-paragraph About, your business under Experience, a clean profile link, visible contact details, and a twice-a-week habit that keeps you in front of buyers.
+
+## Quiz
+
+1. Renee's headline reads "Owner at Bright Step Cleaning." Using the lesson's formula, which rewrite gives a facilities manager a reason to call?
+- [ ] Owner and Founder, Bright Step Cleaning LLC
+- [ ] Passionate, results-driven cleaning professional
+- [x] Office and medical cleaning for small businesses in Prince George's County
+- [ ] Nine years of cleaning experience and counting
+> Why: The formula is what you do, for whom, and where. A title alone tells a buyer almost nothing, and the lesson's strong example names the work, the customer and the county.
+
+2. You have no time to write posts. What does the lesson say keeps your name in front of buyers anyway?
+- [x] Leave a thoughtful comment on someone else's post twice a week
+- [ ] Share other people's posts to your own page every day
+- [ ] Write "Great post!" under each update from your customers
+- [ ] Send connection requests to five new buyers every week
+> Why: The lesson says you never have to post. Two comments a week, each with one useful sentence from your own experience, put your name, photo and headline in front of that person's network.
+
+3. You are drafting the third paragraph of your About section. What belongs in it?
+- [ ] The year you started and the size of your crew
+- [x] How to reach you and what to ask for
+- [ ] Your license, bonding and insurance details
+- [ ] The services you offer and who you serve
+> Why: The lesson's order is what you do and who you serve, then how you work and why people trust you, then how to reach you and what to ask for.

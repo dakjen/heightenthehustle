@@ -58,6 +58,14 @@ function CourseCard({ course }: { course: MemberCourse }) {
             <span className="ml-2 hidden max-w-[16rem] truncate font-normal text-white/80 sm:inline">· {nextLesson.title}</span>
           </Link>
         ) : null}
+        {finished && (
+          <Link
+            href={`/dashboard/hth-class/${course.id}/certificate`}
+            className="inline-flex items-center justify-center rounded-lg bg-[#910000] px-5 py-3 font-semibold text-white shadow-md transition-all hover:bg-[#7a0000] hover:shadow-lg"
+          >
+            Get your certificate
+          </Link>
+        )}
         <Link href={`/dashboard/hth-class/${course.id}`} className="inline-flex items-center justify-center rounded-lg border-2 border-gray-300 px-5 py-2.5 font-semibold text-gray-700 transition hover:border-gray-400">
           All lessons
         </Link>

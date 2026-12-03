@@ -99,3 +99,26 @@ You are done when you have a saved deck with one crowded slide and three clean o
 ## What you walk away with
 
 Five design rules, covering fonts, colors, contrast, alignment, and one idea per slide, that you can apply to any presentation you make.
+
+## Quiz
+
+1. The body text on a Reliable Wrench slide only fits if you drop it to 18 points. What does that tell you to do?
+- [ ] Drop the title size as well so the slide stays balanced
+- [ ] Move the text closer to the edges of the slide
+- [x] Cut words or split the slide into more slides
+- [ ] Switch to a narrower font so more words fit per line
+> Why: Body text should be at least 24 points. If it has to shrink below that to fit, the slide has too many words, so cut them or split the slide.
+
+2. Your deck will be shown on a projector in a bright room. How do you test whether the back row can read it?
+- [x] Step back six feet from your screen and squint
+- [ ] Turn your laptop brightness all the way up
+- [ ] Read each slide at full screen from your chair
+- [ ] Print the slides and read them on paper
+> Why: The lesson's test is to step back six feet and squint. If you can still read every word, the contrast and text size are good.
+
+3. Three pictures on a slide need to line up exactly along their left edges. What do you do?
+- [ ] Drag each one until it looks about right
+- [x] Shift-click all three, then use Arrange, Align, Align Left on the Home tab
+- [ ] Center all three in the middle of the slide
+- [ ] Push all three up against the left border of the slide
+> Why: To line up several objects exactly, click one, hold Shift, click the others, then choose Arrange, Align, and Align Left on the Home tab.

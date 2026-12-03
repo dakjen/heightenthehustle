@@ -86,3 +86,26 @@ When you finish, you have a pros-and-cons list for a real decision and a short l
 ## What you walk away with
 
 Four dependable ways to put AI to work in your business, and a clear set of pros, cons and open questions for one real decision you are facing.
+
+## Quiz
+
+1. AI summarizes twelve pages of grant guidelines and gives you a deadline. Before you plan your application around it, what do you do?
+- [ ] Ask the tool to summarize the notice a second time
+- [ ] Ask the tool whether it is sure about the deadline
+- [ ] Trust it, since you named the exact items you needed
+- [x] Confirm the deadline and eligibility rules in the original
+> Why: A summary can miss or mangle a detail. The lesson says to go back to the original and confirm the deadline and eligibility rules yourself.
+
+2. The mobile detailer making about $4,000 a month asks AI about hiring a part-time helper. What should he take from the answer?
+- [x] Pros, cons and questions to work through before he decides
+- [ ] A final yes or no on whether to hire the helper
+- [ ] The payroll cost figures to put straight into his budget
+- [ ] The employment rules he needs to follow for a helper
+> Why: AI is a thinking partner, not the decision maker. The lesson says to verify any dollar figures or legal rules it mentions and take the final call yourself.
+
+3. AI explains the common area maintenance clause in a lease in plain English, and you are about to sign. What comes next?
+- [ ] Sign, since you now understand what the clause means
+- [ ] Ask AI whether the clause is fair to a tenant
+- [x] Have a real professional look at the lease first
+- [ ] Ask AI to rewrite the clause in your favor
+> Why: Knowing what a clause means is not the same as knowing whether it is fair. The lesson says a professional reviews anything you will sign.

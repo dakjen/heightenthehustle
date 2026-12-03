@@ -119,3 +119,26 @@ You finish with last month's P&L in front of you, three written answers, and one
 ## What you walk away with
 
 A monthly three-question review of your own profit and loss report, and one decision made from real numbers.
+
+## Quiz
+
+1. Dee's income rose from $5,200 in March to $5,600 in April, but profit fell from $2,000 to $1,800. What does the report show happened?
+- [ ] Some April income never made it into the books
+- [ ] Her owner's draws were larger in April
+- [x] Expenses grew faster than income, rising by $600
+- [ ] Meal prep fell by more than catering gained
+> Why: More sales and less profit means expenses grew faster than income. Dee's went from $3,200 to $3,800, with food making up $400 of the rise.
+
+2. Dee sees $260 on the Marketing line, more than she remembers spending. What does she do next in the report?
+- [x] Click the number to see the transactions behind it
+- [ ] Move part of it to another category so it looks normal
+- [ ] Set a lower marketing budget for next month
+- [ ] Rerun the report for the whole year to compare
+> Why: Every number on the report is a total you can open. Dee clicked Marketing and found a flyer printing order from early in the month.
+
+3. You have answered the three questions and have several ideas for changes. What does the lesson say to do with them?
+- [ ] Start all of them this month while the numbers are fresh
+- [ ] Rank the top five and split them over the quarter
+- [ ] Hold them until you have three months to compare
+- [x] Pick one decision, write it down and check it next month
+> Why: The lesson says three questions, then one decision. A long list does not get finished and next month you cannot tell what worked.

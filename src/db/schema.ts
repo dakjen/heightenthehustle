@@ -251,6 +251,40 @@ export const pitchWinners = pgTable('pitch_winners', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('pitch_winners_event_place_idx').on(t.competitionEventId, t.place)]);
 
+// --- Lesson quizzes and certificates ---
+export type QuizQuestion = { q: string; options: string[]; answer: number; why: string };
+
+/** A short multiple-choice quiz for one lesson. Kept beside the lesson so lesson queries never carry the answers. */
+export const lessonQuizzes = pgTable('lesson_quizzes', {
+  lessonId: integer('lesson_id').primaryKey().references(() => lessons.id, { onDelete: 'cascade' }),
+  questions: jsonb('questions').$type<QuizQuestion[]>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A member's latest result on a lesson quiz. Once passed, it stays passed. */
+export const quizResults = pgTable('quiz_results', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  lessonId: integer('lesson_id').notNull().references(() => lessons.id, { onDelete: 'cascade' }),
+  score: integer('score').notNull(),
+  total: integer('total').notNull(),
+  passed: boolean('passed').notNull(),
+  attempts: integer('attempts').notNull().default(1),
+  takenAt: timestamp('taken_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('quiz_results_user_lesson_idx').on(t.userId, t.lessonId)]);
+
+/** Issued once when a member finishes every lesson in a course. The name and title are kept as they were on that day. */
+export const certificates = pgTable('certificates', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  classId: integer('class_id').notNull().references(() => classes.id, { onDelete: 'cascade' }),
+  code: text('code').notNull().unique(),
+  recipientName: text('recipient_name').notNull(),
+  courseTitle: text('course_title').notNull(),
+  lessonCount: integer('lesson_count').notNull(),
+  issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('certificates_user_class_idx').on(t.userId, t.classId)]);
+
 // --- Pitch competition command center ---
 /** Per-competition settings. Kept beside the event so older queries on the event table are unaffected. */
 export const pitchEventSettings = pgTable('pitch_event_settings', {
@@ -684,3 +718,5 @@ export type PitchQuestion = InferSelectModel<typeof pitchQuestions>;
 export type PitchApplication = InferSelectModel<typeof pitchApplications>;
 export type PitchApplicationFile = InferSelectModel<typeof pitchApplicationFiles>;
 export type PitchPhoto = InferSelectModel<typeof pitchPhotos>;
+export type Certificate = InferSelectModel<typeof certificates>;
+export type QuizResult = InferSelectModel<typeof quizResults>;

@@ -106,3 +106,26 @@ When you finish, you have sent a real message to a real client, drafted with AI 
 ## What you walk away with
 
 A working formula for every request, context plus task plus format, the habit of refining in the same chat, and a real client message sent in your own voice.
+
+## Quiz
+
+1. You type "Write a text about a sale" and get a made-up discount with no mention of cleaning. Which fix does the lesson point to?
+- [ ] Send the same prompt again and hope for a better draft
+- [x] Add who you are, the exact offer, and the length you want
+- [ ] Open a fresh chat and try the prompt there
+- [ ] Keep the draft and correct the discount by hand
+> Why: Every strong prompt has context, a specific task and a format. The cleaning example names the business, the 15% offer and the word limit.
+
+2. The draft of your spring deep-clean text is close but sounds too formal. What is the fastest next step?
+- [ ] Start a new chat with a rewritten prompt
+- [ ] Send it as is and adjust the tone next time
+- [ ] Switch tools and paste in the original prompt
+- [x] Reply in the same chat and say what to change
+> Why: The tool remembers what was said earlier in the same chat. The lesson says to reply and refine, not start over.
+
+3. Your review-reply prompt produced a draft you sent with little editing. What do you do with that prompt?
+- [x] Save it in a prompt file and reuse it with new details
+- [ ] Retype it from memory the next time a review comes in
+- [ ] Leave it in the old chat and scroll back when needed
+- [ ] Write a different prompt each time so replies vary
+> Why: The lesson says to save any prompt that produced a draft you sent with little editing. Repeat jobs then take seconds with only the details changed.

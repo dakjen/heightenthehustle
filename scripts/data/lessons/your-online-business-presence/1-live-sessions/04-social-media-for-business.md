@@ -111,3 +111,26 @@ Finished result: one live business page with a storefront-sign bio, one post pub
 ## What you walk away with
 
 One business page set up properly, a bio that works as a storefront sign, and a month of posts planned on a rotation you can repeat all year.
+
+## Quiz
+
+1. You run a tax prep service for households in your neighborhood and have no page yet. Which platform does the lesson's table point to?
+- [ ] Instagram, because photos sell the work
+- [ ] LinkedIn, because contract approvers are there
+- [x] Facebook, because neighbors ask for recommendations there
+- [ ] Instagram and Facebook together, to cover both
+> Why: The table matches local services such as cleaning, childcare, repair and tax prep to Facebook. The lesson also says one platform done well beats two done badly.
+
+2. Andre has posted a finished job, a tip, a post about himself and a review. What goes up in week five?
+- [x] A new finished job, starting the rotation over
+- [ ] A sales offer, now that the rotation is complete
+- [ ] Nothing, since a month of posts covers the season
+- [ ] The week one photo again, with a new caption
+> Why: The lesson says that when week five comes you start the rotation over with new content. One post a week, every week, is the pace.
+
+3. You want to post a before-and-after of a customer's kitchen along with a screenshot of her review. What comes first?
+- [ ] Wait until you have a professional photo of the kitchen
+- [x] Ask her before you post her home or share her review
+- [ ] Tag her full name so her neighbors recognize the job
+- [ ] Post it right away while the job is still fresh
+> Why: The lesson says to always ask the customer before you post their home, and to ask before sharing a review or post only the given name. Phone photos are fine.

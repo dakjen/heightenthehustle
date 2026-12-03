@@ -121,3 +121,26 @@ You are done when your folder holds two matching files: the editable `.pptx` dec
 ## What you walk away with
 
 You can run a presentation on your own, use notes and one quiet transition, and share your work as a clean PDF while keeping an editable copy for next time.
+
+## Quiz
+
+1. A food truck owner will present to the market committee with only one screen. How does she keep her notes in front of her?
+- [ ] Type the notes onto the slides in small text
+- [ ] Turn on a transition that pauses on each slide
+- [x] Print them with File > Print and the Notes Pages layout
+- [ ] Read them from the notes pane during the show
+> Why: Presenter View shows notes on the laptop when a projector or second screen is connected. With one screen, the lesson says to print the notes as Notes Pages.
+
+2. After feedback, you fix a slide in the `.pptx` file. You exported a PDF yesterday. What is the next step?
+- [ ] Send yesterday's PDF, since the change was small
+- [ ] Send the `.pptx` file in place of the PDF
+- [ ] Delete the PDF and keep only the editable file
+- [x] Export a fresh PDF so both versions match
+> Why: The lesson says to make a fresh PDF every time you change the editable file, so the copy you send matches the deck you present.
+
+3. Your deck has a different flashy transition on each slide. How do you fix the whole deck?
+- [x] On the Transitions tab, click Fade, then Apply To All
+- [ ] On the Transitions tab, click Fade on the opening slide only
+- [ ] Pick a different quiet effect for each slide
+- [ ] Export the deck as a PDF and present from that
+> Why: One quiet transition on every slide is the rule. Fade plus Apply To All sets it for the whole deck in one pass.

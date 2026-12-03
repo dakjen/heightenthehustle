@@ -114,3 +114,26 @@ Finished result: one live page and one link, already placed on at least three of
 ## What you walk away with
 
 A published one-page home base and a single link that now sits on your Google profile, your social bios, and soon your email signature.
+
+## Quiz
+
+1. Your draft page shows a phone number, an email, a form and a booking app, all the same size. What is the fix?
+- [ ] Keep all four so every customer finds a favorite
+- [x] Pick the one you will answer and make it the biggest
+- [ ] Move all four to the bottom, under your reviews
+- [ ] Add a line saying which of the four is fastest
+> Why: The lesson calls for one clear booking action, the one you will actually answer, as the biggest thing on the page. Customers stall when they have to choose.
+
+2. You have done many kinds of jobs over the years. Which services go on the page?
+- [ ] Every service you have done, so no search is missed
+- [ ] Your one best-known service and nothing else
+- [ ] Your ten most recent jobs, newest at the top
+- [x] Three to six that you want to be hired for
+> Why: The lesson says three to six services in plain words, only what you want to be hired for. A full list buries the work you want more of.
+
+3. You built the page on a laptop and are ready to publish. What does the lesson say to do first?
+- [x] Preview it on a phone and tap the booking action yourself
+- [ ] Add a gallery and a blog so the page looks complete
+- [ ] Wait until a designer has looked over the layout
+- [ ] Order business cards with the new link printed on them
+> Why: Most customers will see the page on a phone, where a button may sit off screen. The lesson says to preview on a phone and confirm the booking action starts a call, a text or opens the right place.

@@ -14,6 +14,8 @@ import { hasPermission, requirePermission } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { notifyHtml, esc, appUrl } from "@/lib/notify";
 import { FormState } from "@/types/form-state";
+import { certificateFor, passMark, quizFor, quizResultFor } from "@/lib/learning";
+import { quizResults } from "@/db/schema";
 
 function text(formData: FormData, name: string): string {
   const v = formData.get(name);
@@ -108,6 +110,11 @@ export async function setLessonComplete(lessonId: number, completed: boolean): P
   const session = await getSession();
   if (!session?.user) return { message: "", error: "Please sign in again." };
   try {
+    if (completed && (await quizFor(lessonId))) {
+      // A lesson with a quiz is finished by passing the quiz.
+      const result = await quizResultFor(session.user.id, lessonId);
+      if (!result?.passed) return { message: "", error: "Pass the quick quiz at the end of this lesson to complete it." };
+    }
     if (completed) {
       await db.insert(lessonProgress).values({ userId: session.user.id, lessonId }).onConflictDoNothing();
     } else {
@@ -120,6 +127,8 @@ export async function setLessonComplete(lessonId: number, completed: boolean): P
       const doneRows = all.length ? await db.query.lessonProgress.findMany({ where: and(eq(lessonProgress.userId, session.user.id), inArray(lessonProgress.lessonId, all.map((l) => l.id))), columns: { id: true } }) : [];
       const status = all.length > 0 && doneRows.length === all.length ? "completed" : "enrolled";
       await db.update(enrollments).set({ status }).where(and(eq(enrollments.userId, session.user.id), eq(enrollments.classId, lesson.classId), inArray(enrollments.status, ["enrolled", "completed"])));
+      // Finishing the last lesson issues the certificate.
+      if (status === "completed") await certificateFor(session.user.id, lesson.classId);
     }
     revalidateCourses();
     return { message: completed ? "Marked complete." : "Marked incomplete.", error: "" };
@@ -441,4 +450,74 @@ export async function deleteAttachment(id: number): Promise<FormState> {
   await db.delete(courseAttachments).where(eq(courseAttachments.id, id));
   revalidateCourses();
   return { message: "File removed.", error: "" };
+}
+
+
+// ---------- Lesson quizzes ----------
+
+export type QuizView = {
+  /** Questions and choices only. The right answers never leave the server until the member has answered. */
+  questions: { q: string; options: string[] }[];
+  passMark: number;
+  result: { score: number; total: number; passed: boolean } | null;
+};
+
+/** The quiz for a lesson as the member should see it, or null when the lesson has none. */
+export async function getQuizForMember(lessonId: number): Promise<QuizView | null> {
+  const session = await getSession();
+  if (!session?.user) return null;
+  const quiz = await quizFor(lessonId);
+  if (!quiz) return null;
+  const result = await quizResultFor(session.user.id, lessonId);
+  return {
+    questions: quiz.map((x) => ({ q: x.q, options: x.options })),
+    passMark: passMark(quiz.length),
+    result: result ? { score: result.score, total: result.total, passed: result.passed } : null,
+  };
+}
+
+export type QuizOutcome = {
+  error?: string;
+  score: number;
+  total: number;
+  passed: boolean;
+  /** Per question: what they picked, the right choice, and why. */
+  review: { picked: number; correct: number; why: string }[];
+};
+
+/** Grade a quiz attempt. Passing completes the lesson. They can retake it as often as they like. */
+export async function submitQuiz(lessonId: number, picks: number[]): Promise<QuizOutcome> {
+  const fail = (error: string): QuizOutcome => ({ error, score: 0, total: 0, passed: false, review: [] });
+  const session = await getSession();
+  if (!session?.user) return fail("Please sign in again.");
+  const me = session.user;
+  const quiz = await quizFor(lessonId);
+  if (!quiz) return fail("This lesson doesn't have a quiz.");
+  if (!Array.isArray(picks) || picks.length !== quiz.length || picks.some((p) => !Number.isInteger(p) || p < 0)) return fail("Answer every question first.");
+
+  // Same access rule as reading the lesson: enrolled members (and course staff).
+  const lesson = await db.query.lessons.findFirst({ where: eq(lessons.id, lessonId), columns: { classId: true } });
+  if (!lesson || !(await getLessonForMember(lesson.classId, lessonId))) return fail("This lesson isn't available to you.");
+
+  const review = quiz.map((x, i) => ({ picked: picks[i], correct: x.answer, why: x.why }));
+  const score = review.filter((x) => x.picked === x.correct).length;
+  const passed = score >= passMark(quiz.length);
+  try {
+    const earlier = await quizResultFor(me.id, lessonId);
+    await db.insert(quizResults)
+      .values({ userId: me.id, lessonId, score, total: quiz.length, passed })
+      .onConflictDoUpdate({
+        target: [quizResults.userId, quizResults.lessonId],
+        // A pass is never taken away by a later, worse attempt.
+        set: earlier?.passed && !passed
+          ? { attempts: (earlier.attempts ?? 1) + 1 }
+          : { score, total: quiz.length, passed, attempts: (earlier?.attempts ?? 0) + 1, takenAt: new Date() },
+      });
+    if (passed) await setLessonComplete(lessonId, true);
+    else revalidateCourses();
+    return { score, total: quiz.length, passed, review };
+  } catch (error) {
+    console.error("submitQuiz failed:", error);
+    return fail("We couldn't save your quiz just now. Please try again.");
+  }
 }

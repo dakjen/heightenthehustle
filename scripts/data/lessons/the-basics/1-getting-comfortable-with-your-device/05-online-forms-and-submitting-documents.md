@@ -96,3 +96,26 @@ If you get neither a confirmation page nor an email, do not assume it went throu
 ## What you walk away with
 
 You can complete an online application without help and without redoing it: prepare your information, fill in every kind of field, upload the right document, clear errors, and keep proof that your submission was received.
+
+## Quiz
+
+1. A food vendor fills in every field for a weekend market spot and lands on a page summarizing her answers. What still has to happen?
+- [ ] Nothing more, since the summary page means the application was received
+- [ ] She closes the page and waits for the confirmation email
+- [ ] She saves a screenshot of the summary page as her proof
+- [x] She reviews the answers, then clicks the final Submit button
+> Why: A summary page is not a submission. Nothing is sent until you click the final button, usually labeled Submit, Send, or Finish.
+
+2. You attach your business license to an application and the form rejects the file. What do you check first?
+- [ ] Whether your legal business name matches the name on your registration
+- [x] The message, which usually points to file type or file size
+- [ ] Whether a required field higher up was left blank
+- [ ] Whether the session timed out while you were typing
+> Why: The lesson says to read the message when a form rejects a file. It is usually the wrong file type or a file that is too large.
+
+3. You click Submit and get no confirmation page and no confirmation email, even in the spam folder. What do you do?
+- [ ] Assume it went through and wait for a decision
+- [ ] Write down the date and time you clicked Submit as proof
+- [x] Contact the office and ask whether it was received
+- [ ] Close the page and check your email again next week
+> Why: With neither a confirmation page nor an email, the lesson says not to assume it went through. Contact the office and ask.

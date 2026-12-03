@@ -114,3 +114,26 @@ Finished result: a master-info doc, corrected listings, an alert running, and a 
 ## What you walk away with
 
 Everything a stranger now finds says real business, real professional, and you have the doc, the habit, and the alert to keep it that way.
+
+## Quiz
+
+1. Luis wants to see what a stranger sees when they search for his detailing business. How should he run the searches?
+- [ ] Signed in to his Google account, reading five pages deep
+- [ ] In his usual browser, where his history is saved
+- [x] In a private or incognito window, reading page one only
+- [ ] By asking a regular customer what comes up for them
+> Why: A private or incognito window keeps his own search history from shaping the results. The lesson says to look at page one only, since few people go further.
+
+2. Luis posts his one public reply to a bad review, and the reviewer answers with more complaints. What does the playbook say to do?
+- [x] Post nothing more in public and handle the rest by phone
+- [ ] Post a second reply explaining what happened on the job
+- [ ] Answer within the hour so readers see he is responsive
+- [ ] Ask loyal customers to respond to the reviewer for him
+> Why: The playbook is respond once, professionally, take it offline. It says not to reply a second time in public, no matter what the reviewer writes next.
+
+3. Luis is correcting the phone number and hours on an old listing. How does he keep it matching every other listing?
+- [ ] Type the details from memory while they are fresh
+- [ ] Copy whatever his oldest listing currently shows
+- [ ] Shorten the business name so it fits the form
+- [x] Paste each detail from his master-info doc
+> Why: The master-info doc holds the official version of every detail. The lesson says retyping from memory lets small differences creep in, so always paste from the doc.

@@ -93,3 +93,26 @@ Finished result: one shared client folder with a live document, a resolved comme
 ## What you walk away with
 
 A client folder set up in Drive, a clear rule for choosing permissions, and one live file with full history in place of the pile of attachments.
+
+## Quiz
+
+1. Malik is sharing the Harris kitchen proposal with the client for review. Which access does the lesson recommend?
+- [ ] Editor, so the client can fix details directly
+- [ ] Viewer, so the client can read it and nothing more
+- [x] Commenter, so the client suggests and Malik makes the change
+- [ ] Anyone with the link, so the client can forward it
+> Why: A client reviewing a proposal is a Commenter. As an Editor the client could change a price or delete a paragraph, and Malik might not notice until after signing.
+
+2. A client tells Malik, "That is not the price we agreed to." What lets him show what the file said when it went out?
+- [x] The version he named "Sent for signature" in version history
+- [ ] The list of people with access in the Share window
+- [ ] The latest attachment in his sent mail
+- [ ] The comment thread on the current proposal
+> Why: Version history keeps every earlier state of the file. The lesson says to name the version before sending for signature so you can go straight to it later.
+
+3. Malik is about to drop his supplier pricing and markup notes into the shared Harris folder. What does the lesson say?
+- [ ] Add them, since the client has Viewer access only
+- [ ] Add them under a file name that looks internal
+- [ ] Add them, then set the folder to Restricted
+- [x] Keep them somewhere else, outside any folder the client can see
+> Why: Everything inside a shared folder carries the same access, including files added later. The lesson says to keep private cost notes, supplier pricing and markup somewhere else.

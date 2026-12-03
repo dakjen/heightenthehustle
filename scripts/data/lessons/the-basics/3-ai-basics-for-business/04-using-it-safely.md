@@ -102,3 +102,26 @@ When you finish, you have a side-by-side comparison of an AI answer and a real s
 ## What you walk away with
 
 Four rules to apply every time you use AI: keep private data out, verify what matters, read before you send, and keep unchecked facts out of anything official.
+
+## Quiz
+
+1. You need a late payment reminder for a cleaning client who owes $380. How do you get the draft without exposing her details?
+- [ ] Paste her name and address but leave out the card number
+- [x] Use [NAME] and [AMOUNT], then fill in the real details yourself
+- [ ] Paste the full invoice and delete the chat afterward
+- [ ] Type her full details, since the chat is between you and the tool
+> Why: The lesson's safe prompt swaps private details for placeholders. You add the real name and amount yourself, outside the AI tool.
+
+2. AI adds a number to your grant application for how many businesses like yours are in your city. You cannot verify it. What do you do?
+- [ ] Keep it and add a note that AI supplied it
+- [ ] Change it to "about" so it reads as an estimate
+- [x] Take it out of the application
+- [ ] Keep it, since the reviewer can check it
+> Why: Every fact in an application must be one you can back up. The lesson says if you cannot verify it, take it out.
+
+3. AI tells you what license a home daycare needs in your state. Where do you confirm that before you act on it?
+- [x] The city or state agency that issues the license
+- [ ] A second AI tool, to see if the answers match
+- [ ] The source the tool names, without opening it
+- [ ] The same tool, asked again with more detail
+> Why: A real source is the place the information comes from. For a license rule, the lesson names the city or state agency that issues the license.

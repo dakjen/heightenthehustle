@@ -101,3 +101,26 @@ You finish with a tax savings account that has its first deposit in it, a set-as
 ## What you walk away with
 
 A separate tax savings account, a fixed set-aside percentage you apply to every payment, and a plan to confirm your estimated taxes with a tax professional.
+
+## Quiz
+
+1. Marcus is paid $800 for a wedding party and his set-aside is 25%. What happens first?
+- [x] He moves $200 to tax savings and runs the business on $600
+- [ ] He moves $240 to tax savings and runs the business on $560
+- [ ] He pays the week's bills, then moves what is left
+- [ ] He keeps the $800 in checking and notes $200 as owed
+> Why: The rule is to move the percentage into tax savings before you touch the rest. At 25%, $800 means $200 set aside and $600 to run the business.
+
+2. You moved your set-aside into the tax savings account. How do you record that in QuickBooks?
+- [ ] As a tax expense for the month
+- [ ] As an owner's draw
+- [x] As a transfer between your own accounts
+- [ ] As a reduction of that payment's income
+> Why: The lesson says to record it as a transfer, not an expense. No tax has been paid yet, the money has only moved between your own accounts.
+
+3. Cash is tight this month and a customer payment lands. What do you do about the set-aside?
+- [ ] Skip it this month and double it next month
+- [x] Make the transfer anyway, before touching the rest
+- [ ] Drop to a smaller percentage until business picks up
+- [ ] Set it aside, then borrow it back if a bill comes due
+> Why: The rule is mechanical, with no judgment call. The lesson says tax is owed on tight months too and the account is off limits for anything but taxes.

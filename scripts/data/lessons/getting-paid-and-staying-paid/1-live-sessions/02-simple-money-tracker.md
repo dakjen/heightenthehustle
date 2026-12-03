@@ -112,3 +112,26 @@ You finish with a working tracker that holds your real last two weeks and a remi
 ## What you walk away with
 
 A working Google Sheets tracker with your real last two weeks entered, a running total that does its own math, and a weekly reminder on your phone.
+
+## Quiz
+
+1. Your last running total is $62 away from the balance in your bank app. What do you look for first?
+- [ ] A broken formula, so you retype column F by hand
+- [ ] A bank error, so you call the bank
+- [ ] A fresh start, with today's balance as the new starting row
+- [x] A row for that exact amount that was skipped or mistyped
+> Why: The lesson says the gap is usually the exact amount of the row you skipped or mistyped. That tells you what to look for.
+
+2. Marcus wants to know how much he has spent at the beauty supply store. What is the fastest way to get it from the tracker?
+- [x] Turn on a filter and pick the store in the Who column
+- [ ] Scroll the What column and add the amounts on a calculator
+- [ ] Add a seventh column that holds vendor totals
+- [ ] Make a new tab for each vendor and copy rows into it
+> Why: Who has its own column so you can filter by one customer or vendor and see the answer on screen. Extra columns and tabs are what get a tracker abandoned.
+
+3. You move to QuickBooks in Session 4. What happens to the Google Sheets tracker?
+- [ ] You keep updating it weekly as a backup
+- [ ] You update it monthly to check QuickBooks against it
+- [x] It retires that day and QuickBooks is your one system
+- [ ] It stays for expenses while QuickBooks handles invoices
+> Why: The lesson says you run one system, never both. Two sets of records mean double the work and they never quite match.
