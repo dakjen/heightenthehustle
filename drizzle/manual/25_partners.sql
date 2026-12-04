@@ -33,5 +33,9 @@ CREATE INDEX IF NOT EXISTS "partner_referrals_user_idx" ON "partner_referrals" (
 
 -- QuickBooks: a link-only partner (members go straight to the site, no referral request).
 INSERT INTO "partners" ("name", "specialty", "description", "url", "accepts_referrals", "is_published", "position")
-SELECT 'QuickBooks', 'Accounting software', 'The bookkeeping software used in the Getting Paid & Staying Paid course: invoices, expenses, and a profit and loss report.', 'https://quickbooks.intuit.com/partners/affiliates?cid=par_pim_wR4eIy0JEqvC', false, true, 1
+SELECT 'QuickBooks', 'Accounting software', 'The bookkeeping software used in the Getting Paid & Staying Paid course: invoices, expenses, and a profit and loss report.', 'https://quickbooks.intuit.com/partners/affiliates?cid=par_pim_53zTUywV0Vpg', false, true, 1
 WHERE NOT EXISTS (SELECT 1 FROM "partners" WHERE "name" = 'QuickBooks');
+
+-- Swap the earlier QuickBooks link for the Heighten The Hustle one, if the old one was already loaded.
+UPDATE "partners" SET "url" = 'https://quickbooks.intuit.com/partners/affiliates?cid=par_pim_53zTUywV0Vpg'
+WHERE "name" = 'QuickBooks' AND "url" = 'https://quickbooks.intuit.com/partners/affiliates?cid=par_pim_wR4eIy0JEqvC';
