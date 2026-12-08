@@ -238,7 +238,7 @@ async function AdminHome({ user }: { user: UserSession }) {
             <li><Link href="/dashboard/admin/support" className="hover:underline">Answer support requests →</Link></li>
             <li><Link href="/dashboard/admin/hth-class" className="hover:underline">Courses &amp; lessons →</Link></li>
             <li><Link href="/dashboard/admin/hth-class/cohorts" className="hover:underline">Cohorts &amp; waitlist →</Link></li>
-            <li><Link href="/dashboard/messages" className="hover:underline">Send a mass message →</Link></li>
+            <li><Link href="/dashboard/messages?view=broadcast" className="hover:underline">Send a mass message →</Link></li>
             <li><Link href="/dashboard/admin/resources" className="hover:underline">Add a resource →</Link></li>
             <li><Link href="/dashboard/admin/documents" className="hover:underline">Member documents →</Link></li>
           </ul>
