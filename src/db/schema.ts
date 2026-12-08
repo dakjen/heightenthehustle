@@ -833,3 +833,22 @@ export const notificationSeen = pgTable('notification_seen', {
   userId: integer('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
   seenAt: timestamp('seen_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// --- Meetings ---
+/** A meeting between a member and the team. status: requested | scheduled | cancelled */
+export const meetings = pgTable('meetings', {
+  id: serial('id').primaryKey(),
+  memberId: integer('member_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  hostId: integer('host_id').references(() => users.id, { onDelete: 'set null' }), // the team member taking it
+  topic: text('topic').notNull(),
+  details: text('details'),
+  preferredTimes: text('preferred_times'), // the member's own words, e.g. "weekday mornings"
+  startsAt: timestamp('starts_at', { withTimezone: true }),
+  durationMin: integer('duration_min').notNull().default(30),
+  location: text('location'), // a video link, phone number or address
+  status: text('status').notNull().default('requested'),
+  teamNote: text('team_note'), // team only
+  createdById: integer('created_by_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
