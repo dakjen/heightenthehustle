@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, hasPermission } from "@/lib/auth";
+import CallsPanel from "@/app/dashboard/meetings/CallsPanel";
 import Markdown from "@/app/components/Markdown";
 import AssignmentCard from "../AssignmentCard";
 import { getMyAssignments } from "../assignment-actions";
@@ -137,6 +138,8 @@ export default async function CoursePage({ params }: { params: Promise<{ classId
           </div>
         </div>
       </section>
+
+      {!staff && <div className="mt-6"><CallsPanel userId={user.id} kind="class" refId={classId} title="Calls for this class" /></div>}
 
       {/* Outline: Course Objectives block, then one section per unit with its lesson + assignments */}
       <div className="mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-white hth-fade-up hth-fade-up-delay-1">

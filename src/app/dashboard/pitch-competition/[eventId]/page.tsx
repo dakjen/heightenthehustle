@@ -8,6 +8,7 @@ import { isStaff, requireUser } from "@/lib/auth";
 import { PHASE_LABEL, dateTime, eventDate, eventTitle, photosOpenFor, pitchPhase } from "@/lib/pitch";
 import { myApplication, photosFor, questionsFor, settingsFor, tookPart } from "@/lib/pitch-data";
 import { ApplyForm, DeckForm, PhotoForm } from "../PitchForms";
+import CallsPanel from "@/app/dashboard/meetings/CallsPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,8 @@ export default async function MemberPitchEventPage({ params }: { params: Promise
         </dl>
         {event.description && <p className="mt-4 max-w-3xl whitespace-pre-wrap text-gray-800">{event.description}</p>}
       </header>
+
+      {chosen && <CallsPanel userId={user.id} kind="pitch" refId={id} title="Your prep call with the team" />}
 
       {chosen && (
         <Card title="You've been chosen to pitch" tone="good">

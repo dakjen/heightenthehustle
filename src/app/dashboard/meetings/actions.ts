@@ -1,15 +1,16 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { meetings, users } from "@/db/schema";
+import { callBookings, callSlots, users } from "@/db/schema";
 import { getSession } from "@/lib/session";
 import { isStaff, requireStaff } from "@/lib/auth";
+import { addCalendarEvent, cancelVideoMeeting, createVideoMeeting, removeCalendarEvent } from "@/lib/call-integrations";
+import { CALL_KINDS, CALL_KIND_LABEL, CALL_LENGTHS, contextLabels, eligibleUserIds } from "@/lib/calls";
 import { sendEmail } from "@/lib/email";
-import { MEETING_LENGTHS } from "@/lib/meetings";
 import { notifyUser } from "@/lib/notifications";
-import { appUrl, esc, notifyApprovers, notifyHtml } from "@/lib/notify";
+import { appUrl, esc, notifyHtml } from "@/lib/notify";
 import { dateTime, easternToDate } from "@/lib/pitch";
 import { FormState } from "@/types/form-state";
 
@@ -22,132 +23,204 @@ const idOf = (fd: FormData, name: string) => {
   return Number.isInteger(n) && n > 0 ? n : 0;
 };
 const refresh = () => {
-  revalidatePath("/dashboard/meetings");
-  revalidatePath("/dashboard/admin/meetings");
   revalidatePath("/dashboard", "layout");
 };
 const NOT_READY = "If this is the first time using this page, the database update may not have been run yet.";
+const CALLS_PATH = "/dashboard/meetings";
+const MAX_TIMES = 40;
 
-/** A member asks the team for a meeting. The team picks the time. */
-export async function requestMeeting(_prev: FormState, fd: FormData): Promise<FormState> {
-  const session = await getSession();
-  if (!session?.user) return { message: "", error: "Please sign in again." };
-  const me = session.user;
-  const topic = text(fd, "topic", 140);
-  const details = text(fd, "details");
-  const preferredTimes = text(fd, "preferredTimes", 500);
-  const fieldErrors: Record<string, string> = {};
-  if (!topic) fieldErrors.topic = "Tell us what the meeting is about.";
-  if (!preferredTimes) fieldErrors.preferredTimes = "Tell us when you're free.";
-  if (Object.keys(fieldErrors).length) return { message: "", error: "Please fix the highlighted fields.", fieldErrors };
-
-  try {
-    await db.insert(meetings).values({ memberId: me.id, topic, details: details || null, preferredTimes, createdById: me.id });
-    const link = { href: `${appUrl()}/dashboard/admin/meetings`, label: "Schedule it" };
-    await notifyApprovers(
-      `Meeting request: ${me.name}`,
-      `${me.name} asked for a meeting.\n\nAbout: ${topic}\nWhen they're free: ${preferredTimes}${details ? `\n\n${details}` : ""}\n\nSchedule it: ${link.href}`,
-      notifyHtml("New meeting request", `<p><strong>${esc(me.name)}</strong> asked for a meeting.</p><p><strong>About:</strong> ${esc(topic)}<br/><strong>When they're free:</strong> ${esc(preferredTimes)}</p>${details ? `<p>${esc(details)}</p>` : ""}`, link),
-    );
-    refresh();
-    return { message: "Request sent. Our team will pick a time and you'll get an email and a notification here.", error: "" };
-  } catch (error) {
-    console.error("requestMeeting failed:", error);
-    return { message: "", error: "We couldn't send your request just now. Please try again." };
-  }
+async function labelFor(kind: string, refId: number): Promise<string> {
+  return (await contextLabels([{ kind, refId }])).get(`${kind}:${refId}`) ?? "";
 }
+const people = (ids: number[]) => (ids.length ? db.select({ id: users.id, name: users.name, email: users.email }).from(users).where(inArray(users.id, ids)) : Promise.resolve([]));
 
-/** The team sets (or changes) the time: for a member's request, or a new meeting with a member they pick. */
-export async function scheduleMeeting(_prev: FormState, fd: FormData): Promise<FormState> {
+/** The team opens call times: one group call, or a run of one-person times members can book. */
+export async function openCallTimes(_prev: FormState, fd: FormData): Promise<FormState> {
   const me = await requireStaff();
-  const meetingId = idOf(fd, "meetingId");
-  const memberId = idOf(fd, "memberId");
-  const topic = text(fd, "topic", 140);
+  const [kind, refRaw] = text(fd, "context", 40).split(":");
+  const refId = Number(refRaw);
+  const date = text(fd, "date", 10);
+  const from = text(fd, "from", 5);
+  const to = text(fd, "to", 5);
+  const length = Number(fd.get("durationMin"));
+  const durationMin = (CALL_LENGTHS as readonly number[]).includes(length) ? length : 30;
+  const isGroup = fd.get("who") === "group" && kind !== "support";
   const location = text(fd, "location", 500);
-  const startsAt = easternToDate(text(fd, "date", 10), text(fd, "time", 5));
-  const duration = Number(fd.get("durationMin"));
-  const durationMin = (MEETING_LENGTHS as readonly number[]).includes(duration) ? duration : 30;
-  const teamNote = text(fd, "teamNote");
+  const note = text(fd, "note", 1000);
+
   const fieldErrors: Record<string, string> = {};
-  if (!meetingId && !memberId) fieldErrors.memberId = "Choose a member.";
-  if (!meetingId && !topic) fieldErrors.topic = "Say what the meeting is about.";
-  if (!startsAt || !text(fd, "time", 5)) fieldErrors.date = "Choose a date and a time.";
-  else if (startsAt.getTime() < Date.now()) fieldErrors.date = "That time has already passed.";
-  if (!location) fieldErrors.location = "Add a video link, phone number or address.";
+  const label = (CALL_KINDS as readonly string[]).includes(kind) && Number.isInteger(refId) && refId > 0 ? await labelFor(kind, refId).catch(() => "") : "";
+  if (!label) fieldErrors.context = "Choose what the call is for.";
+  const first = easternToDate(date, from);
+  const last = to ? easternToDate(date, to) : null;
+  if (!first || !from) fieldErrors.date = "Choose a date and a start time.";
+  else if (first.getTime() < Date.now()) fieldErrors.date = "That time has already passed.";
+  else if (to && (!last || last.getTime() < first.getTime() + durationMin * 60_000)) fieldErrors.to = "The end time is too early to fit one call.";
   if (Object.keys(fieldErrors).length) return { message: "", error: "Please fix the highlighted fields.", fieldErrors };
 
+  // One time, or back-to-back times until the end time.
+  const starts: Date[] = [];
+  if (!isGroup && last) {
+    for (let t = first!.getTime(); t + durationMin * 60_000 <= last.getTime() && starts.length < MAX_TIMES; t += durationMin * 60_000) starts.push(new Date(t));
+  } else {
+    starts.push(first!);
+  }
+
   try {
-    let id = meetingId;
-    let wasScheduled = false;
-    if (meetingId) {
-      const [existing] = await db.select().from(meetings).where(eq(meetings.id, meetingId));
-      if (!existing) return { message: "", error: "Meeting not found." };
-      wasScheduled = existing.status === "scheduled";
-      await db.update(meetings).set({ startsAt, durationMin, location, status: "scheduled", hostId: me.id, teamNote: teamNote || null, updatedAt: new Date() }).where(eq(meetings.id, meetingId));
-    } else {
-      const [member] = await db.select({ id: users.id, status: users.status }).from(users).where(eq(users.id, memberId));
-      if (!member || member.status !== "approved") return { message: "", error: "Choose a member.", fieldErrors: { memberId: "Choose a member." } };
-      const [made] = await db.insert(meetings).values({ memberId, hostId: me.id, topic, details: text(fd, "details") || null, startsAt, durationMin, location, status: "scheduled", teamNote: teamNote || null, createdById: me.id }).returning({ id: meetings.id });
-      id = made.id;
+    const made = await db.insert(callSlots).values(starts.map((startsAt) => ({ kind, refId, hostId: me.id, startsAt, durationMin, isGroup, location: location || null, note: note || null, createdById: me.id }))).returning();
+    const title = `${CALL_KIND_LABEL[kind]}: ${label}`;
+    for (const slot of made) {
+      // Zoom and Google Calendar plug in here. Both do nothing until they are connected.
+      const video = location ? null : await createVideoMeeting(slot, title);
+      const calendarEventId = isGroup ? await addCalendarEvent(slot, title, null) : null;
+      if (video || calendarEventId) {
+        await db.update(callSlots).set({
+          ...(video ? { videoProvider: video.provider, videoMeetingId: video.meetingId, videoJoinUrl: video.joinUrl } : {}),
+          ...(calendarEventId ? { calendarProvider: "google", calendarEventId } : {}),
+        }).where(eq(callSlots.id, slot.id));
+      }
     }
 
-    const [meeting] = await db.select().from(meetings).where(eq(meetings.id, id));
-    const [member] = await db.select({ name: users.name, email: users.email }).from(users).where(eq(users.id, meeting.memberId));
-    const when = dateTime(startsAt);
-    const title = `${wasScheduled ? "Meeting moved" : "Meeting scheduled"}: ${meeting.topic}`;
-    const body = `${when} (${durationMin} minutes)\nWith ${me.name}\nWhere: ${location}`;
-    await notifyUser(meeting.memberId, { title, body, href: "/dashboard/meetings" });
-    const link = { href: `${appUrl()}/dashboard/meetings`, label: "See your meetings" };
-    const result = await sendEmail({
-      to: { email: member.email, name: member.name },
-      subject: title,
-      text: `Hi ${member.name},\n\n${wasScheduled ? "Your meeting has a new time." : "Your meeting with the Heighten The Hustle team is scheduled."}\n\n${meeting.topic}\n${body}\n\nCan't make it? Cancel in the portal or message our team.\n\n${link.href}\n\nThe Heighten The Hustle team`,
-      html: notifyHtml(esc(title), `<p>Hi ${esc(member.name)},</p><p>${wasScheduled ? "Your meeting has a new time." : "Your meeting with the Heighten The Hustle team is scheduled."}</p><p><strong>When:</strong> ${esc(when)} (${durationMin} minutes)<br/><strong>With:</strong> ${esc(me.name)}<br/><strong>Where:</strong> ${esc(location)}</p><p>Can't make it? Cancel in the portal or message our team.</p>`, link),
-    });
+    const ids = await eligibleUserIds(kind, refId);
+    const when = dateTime(starts[0]);
+    const headline = isGroup ? `Call scheduled: ${label}` : `Pick a time for your call: ${label}`;
+    const body = isGroup ? `${when} (${durationMin} minutes)${location ? `\nWhere: ${location}` : ""}${note ? `\n${note}` : ""}` : `${CALL_KIND_LABEL[kind]} with ${me.name}. ${made.length} time${made.length === 1 ? "" : "s"} open${note ? `\n${note}` : ""}`;
+    await notifyUser(ids, { title: headline, body, href: CALLS_PATH });
+    let emailed = 0;
+    if (fd.get("tell") === "on") {
+      const link = { href: `${appUrl()}${CALLS_PATH}`, label: isGroup ? "See the call" : "Pick a time" };
+      for (const p of await people(ids)) {
+        const result = await sendEmail({
+          to: { email: p.email, name: p.name },
+          subject: headline,
+          text: `Hi ${p.name},\n\n${isGroup ? `The Heighten The Hustle team scheduled a call.\n\n${label}\n${body}` : `The Heighten The Hustle team opened times for a ${CALL_KIND_LABEL[kind].toLowerCase()} (${label}). Pick the one that works for you. Times go to whoever books first.`}\n\n${link.href}\n\nThe Heighten The Hustle team`,
+          html: notifyHtml(esc(headline), `<p>Hi ${esc(p.name)},</p>${isGroup ? `<p>The Heighten The Hustle team scheduled a call.</p><p style="white-space:pre-wrap"><strong>${esc(label)}</strong>\n${esc(body)}</p>` : `<p>The Heighten The Hustle team opened times for a ${esc(CALL_KIND_LABEL[kind].toLowerCase())} (<strong>${esc(label)}</strong>). Pick the one that works for you. Times go to whoever books first.</p>`}`, link),
+        });
+        if (result.sent) emailed++;
+      }
+    }
     refresh();
-    return { message: `Scheduled for ${when}. ${result.sent ? `${member.name} was emailed.` : `The email to ${member.name} could not be sent, so tell them yourself.`}`, error: "" };
+    const who = ids.length === 0 ? " Nobody can see it yet: there is no one chosen, enrolled or attached to it." : fd.get("tell") === "on" ? ` ${emailed} of ${ids.length} emailed.` : ` ${ids.length} notified in the portal, no email sent.`;
+    return { message: `${made.length} time${made.length === 1 ? "" : "s"} opened.${who}`, error: "" };
   } catch (error) {
-    console.error("scheduleMeeting failed:", error);
-    return { message: "", error: `Could not schedule the meeting. ${NOT_READY}` };
+    console.error("openCallTimes failed:", error);
+    return { message: "", error: `Could not open the times. ${NOT_READY}` };
   }
 }
 
-/** Cancel a meeting or a request. The member can cancel their own; the team can cancel any. The other side is told. */
-export async function cancelMeeting(_prev: FormState, fd: FormData): Promise<FormState> {
+/** A member takes an open time. First to book gets it. One upcoming call per pitch competition, support request or class. */
+export async function bookCall(_prev: FormState, fd: FormData): Promise<FormState> {
   const session = await getSession();
   if (!session?.user) return { message: "", error: "Please sign in again." };
   const me = session.user;
-  const id = idOf(fd, "meetingId");
+  const slotId = idOf(fd, "slotId");
   try {
-    const [meeting] = id ? await db.select().from(meetings).where(eq(meetings.id, id)) : [];
-    const staff = isStaff(me);
-    if (!meeting || (!staff && meeting.memberId !== me.id)) return { message: "", error: "Meeting not found." };
-    if (meeting.status === "cancelled") return { message: "Already cancelled.", error: "" };
-    await db.update(meetings).set({ status: "cancelled", updatedAt: new Date() }).where(eq(meetings.id, id));
+    const [slot] = slotId ? await db.select().from(callSlots).where(eq(callSlots.id, slotId)) : [];
+    if (!slot || slot.cancelledAt || slot.isGroup || slot.startsAt.getTime() < Date.now()) return { message: "", error: "That time is no longer open." };
+    if (!(await eligibleUserIds(slot.kind, slot.refId)).includes(me.id)) return { message: "", error: "That time is no longer open." };
 
-    const when = meeting.startsAt ? dateTime(meeting.startsAt) : "";
-    const title = `Meeting cancelled: ${meeting.topic}`;
-    if (meeting.memberId === me.id) {
-      // The member backed out: tell the team.
-      const link = `${appUrl()}/dashboard/admin/meetings`;
-      await notifyApprovers(title, `${me.name} cancelled ${when ? `the meeting on ${when}` : "their meeting request"}.\n\n${link}`, notifyHtml("Meeting cancelled", `<p><strong>${esc(me.name)}</strong> cancelled ${when ? `the meeting on ${esc(when)}` : "their meeting request"}.</p><p>${esc(meeting.topic)}</p>`, { href: link, label: "See meetings" }));
-    } else {
-      // The team cancelled: tell the member.
-      const [member] = await db.select({ name: users.name, email: users.email }).from(users).where(eq(users.id, meeting.memberId));
-      await notifyUser(meeting.memberId, { title, body: when ? `Was set for ${when}. Message our team to find a new time.` : "Message our team if you still want to meet.", href: "/dashboard/meetings" });
-      if (member && meeting.status === "scheduled") {
+    const active = and(isNull(callBookings.cancelledAt), isNull(callSlots.cancelledAt));
+    const mine = await db.select({ id: callBookings.id }).from(callBookings).innerJoin(callSlots, eq(callSlots.id, callBookings.slotId))
+      .where(and(active, eq(callBookings.userId, me.id), eq(callSlots.kind, slot.kind), eq(callSlots.refId, slot.refId), gt(callSlots.startsAt, new Date())));
+    if (mine.length) return { message: "", error: "You already have a call booked for this. Cancel it first to pick another time." };
+
+    const [booking] = await db.insert(callBookings).values({ slotId, userId: me.id }).returning();
+    // Two people can press Book at the same moment. The earlier booking keeps the time.
+    const [winner] = await db.select({ id: callBookings.id }).from(callBookings).where(and(eq(callBookings.slotId, slotId), isNull(callBookings.cancelledAt))).orderBy(asc(callBookings.id)).limit(1);
+    if (winner?.id !== booking.id) {
+      await db.delete(callBookings).where(eq(callBookings.id, booking.id));
+      refresh();
+      return { message: "", error: "Someone booked that time a moment ago. Pick another." };
+    }
+
+    const label = await labelFor(slot.kind, slot.refId);
+    const title = `${CALL_KIND_LABEL[slot.kind]}: ${label}`;
+    const calendarEventId = await addCalendarEvent(slot, title, { name: me.name, email: me.email });
+    if (calendarEventId) await db.update(callBookings).set({ calendarEventId }).where(eq(callBookings.id, booking.id));
+
+    const when = dateTime(slot.startsAt);
+    const where = slot.videoJoinUrl ?? slot.location;
+    const [host] = slot.hostId ? await db.select({ name: users.name, email: users.email }).from(users).where(eq(users.id, slot.hostId)) : [];
+    const facts = `${when} (${slot.durationMin} minutes)${host ? `\nWith ${host.name}` : ""}${where ? `\nWhere: ${where}` : "\nWe'll send you the link or number before the call."}`;
+    await notifyUser(me.id, { title: `Call booked: ${label}`, body: facts, href: CALLS_PATH });
+    await sendEmail({
+      to: { email: me.email, name: me.name },
+      subject: `Call booked: ${label}`,
+      text: `Hi ${me.name},\n\nYour ${CALL_KIND_LABEL[slot.kind].toLowerCase()} is booked.\n\n${facts}\n\nCan't make it? Cancel in the portal so someone else can take the time.\n\n${appUrl()}${CALLS_PATH}\n\nThe Heighten The Hustle team`,
+      html: notifyHtml("Your call is booked", `<p>Hi ${esc(me.name)},</p><p>Your ${esc(CALL_KIND_LABEL[slot.kind].toLowerCase())} for <strong>${esc(label)}</strong> is booked.</p><p style="white-space:pre-wrap">${esc(facts)}</p><p>Can't make it? Cancel in the portal so someone else can take the time.</p>`, { href: `${appUrl()}${CALLS_PATH}`, label: "See your calls" }),
+    });
+    if (host) {
+      await notifyUser([slot.hostId], { title: `${me.name} booked a call: ${label}`, body: when, href: "/dashboard/admin/meetings" });
+      await sendEmail({
+        to: { email: host.email, name: host.name },
+        subject: `${me.name} booked a call: ${when}`,
+        text: `${me.name} booked a ${CALL_KIND_LABEL[slot.kind].toLowerCase()} with you.\n\n${label}\n${when} (${slot.durationMin} minutes)\n\n${appUrl()}/dashboard/admin/meetings`,
+        html: notifyHtml(`${esc(me.name)} booked a call`, `<p><strong>${esc(me.name)}</strong> booked a ${esc(CALL_KIND_LABEL[slot.kind].toLowerCase())} with you.</p><p><strong>${esc(label)}</strong><br/>${esc(when)} (${slot.durationMin} minutes)</p>`, { href: `${appUrl()}/dashboard/admin/meetings`, label: "See calls" }),
+      });
+    }
+    refresh();
+    return { message: `Booked for ${when}.`, error: "" };
+  } catch (error) {
+    console.error("bookCall failed:", error);
+    return { message: "", error: "We couldn't book that just now. Please try again." };
+  }
+}
+
+/** A member gives their time back. It opens up again for others, and the host is told. */
+export async function cancelBooking(_prev: FormState, fd: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (!session?.user) return { message: "", error: "Please sign in again." };
+  const me = session.user;
+  const id = idOf(fd, "bookingId");
+  try {
+    const [booking] = id ? await db.select().from(callBookings).where(eq(callBookings.id, id)) : [];
+    if (!booking || booking.userId !== me.id || booking.cancelledAt) return { message: "", error: "Booking not found." };
+    const [slot] = await db.select().from(callSlots).where(eq(callSlots.id, booking.slotId));
+    await db.update(callBookings).set({ cancelledAt: new Date() }).where(eq(callBookings.id, id));
+    await removeCalendarEvent(booking.calendarEventId);
+    if (slot?.hostId) {
+      await notifyUser(slot.hostId, { title: `${me.name} cancelled their call`, body: `${dateTime(slot.startsAt)}. The time is open again.`, href: "/dashboard/admin/meetings" });
+    }
+    refresh();
+    return { message: "Cancelled. You can pick another time.", error: "" };
+  } catch (error) {
+    console.error("cancelBooking failed:", error);
+    return { message: "", error: "Could not cancel it. Please try again." };
+  }
+}
+
+/** The team takes a time down. Anyone who had it booked is emailed. */
+export async function removeCallTime(_prev: FormState, fd: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (!session?.user || !isStaff(session.user)) return { message: "", error: "Please sign in again." };
+  const id = idOf(fd, "slotId");
+  try {
+    const [slot] = id ? await db.select().from(callSlots).where(eq(callSlots.id, id)) : [];
+    if (!slot || slot.cancelledAt) return { message: "", error: "Time not found." };
+    await db.update(callSlots).set({ cancelledAt: new Date() }).where(eq(callSlots.id, id));
+    await cancelVideoMeeting(slot);
+    await removeCalendarEvent(slot.calendarEventId);
+
+    const bookings = await db.select().from(callBookings).where(and(eq(callBookings.slotId, id), isNull(callBookings.cancelledAt)));
+    for (const b of bookings) await removeCalendarEvent(b.calendarEventId);
+    const label = await labelFor(slot.kind, slot.refId);
+    const when = dateTime(slot.startsAt);
+    const told = slot.isGroup ? await eligibleUserIds(slot.kind, slot.refId) : bookings.map((b) => b.userId);
+    await notifyUser(told, { title: `Call cancelled: ${label}`, body: `Was set for ${when}.`, href: CALLS_PATH });
+    if (!slot.isGroup) {
+      for (const p of await people(told)) {
         await sendEmail({
-          to: { email: member.email, name: member.name },
-          subject: title,
-          text: `Hi ${member.name},\n\nYour meeting on ${when} has been cancelled. Message our team in the portal to find a new time.\n\n${appUrl()}/dashboard/meetings\n\nThe Heighten The Hustle team`,
-          html: notifyHtml("Meeting cancelled", `<p>Hi ${esc(member.name)},</p><p>Your meeting on <strong>${esc(when)}</strong> has been cancelled. Message our team in the portal to find a new time.</p>`, { href: `${appUrl()}/dashboard/meetings`, label: "See your meetings" }),
+          to: { email: p.email, name: p.name },
+          subject: `Call cancelled: ${label}`,
+          text: `Hi ${p.name},\n\nYour call on ${when} has been cancelled. Check the portal for other open times, or message our team.\n\n${appUrl()}${CALLS_PATH}\n\nThe Heighten The Hustle team`,
+          html: notifyHtml("Call cancelled", `<p>Hi ${esc(p.name)},</p><p>Your call on <strong>${esc(when)}</strong> has been cancelled. Check the portal for other open times, or message our team.</p>`, { href: `${appUrl()}${CALLS_PATH}`, label: "See open times" }),
         });
       }
     }
     refresh();
-    return { message: "Cancelled.", error: "" };
+    return { message: bookings.length ? "Removed. The person who booked it was emailed." : "Removed.", error: "" };
   } catch (error) {
-    console.error("cancelMeeting failed:", error);
-    return { message: "", error: "Could not cancel it. Please try again." };
+    console.error("removeCallTime failed:", error);
+    return { message: "", error: "Could not remove it." };
   }
 }

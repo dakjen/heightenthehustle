@@ -834,21 +834,42 @@ export const notificationSeen = pgTable('notification_seen', {
   seenAt: timestamp('seen_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-// --- Meetings ---
-/** A meeting between a member and the team. status: requested | scheduled | cancelled */
-export const meetings = pgTable('meetings', {
+// --- Calls with the team ---
+/**
+ * A time the team has opened for a call. kind + refId say what it is for:
+ *   pitch   -> pitch_competition_events.id (people chosen to pitch)
+ *   support -> support_requests.id (the member who asked)
+ *   class   -> classes.id (members enrolled)
+ * isGroup: one call for everyone eligible (no booking). Otherwise one person books it.
+ */
+export const callSlots = pgTable('call_slots', {
   id: serial('id').primaryKey(),
-  memberId: integer('member_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  hostId: integer('host_id').references(() => users.id, { onDelete: 'set null' }), // the team member taking it
-  topic: text('topic').notNull(),
-  details: text('details'),
-  preferredTimes: text('preferred_times'), // the member's own words, e.g. "weekday mornings"
-  startsAt: timestamp('starts_at', { withTimezone: true }),
+  kind: text('kind').notNull(),
+  refId: integer('ref_id').notNull(),
+  hostId: integer('host_id').references(() => users.id, { onDelete: 'set null' }),
+  startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
   durationMin: integer('duration_min').notNull().default(30),
-  location: text('location'), // a video link, phone number or address
-  status: text('status').notNull().default('requested'),
-  teamNote: text('team_note'), // team only
+  isGroup: boolean('is_group').notNull().default(false),
+  location: text('location'), // typed by the team: a link, phone number or address
+  note: text('note'),
+  // Filled by the Zoom integration once it exists.
+  videoProvider: text('video_provider'),
+  videoMeetingId: text('video_meeting_id'),
+  videoJoinUrl: text('video_join_url'),
+  // Filled by the Google Calendar integration once it exists (the host's event).
+  calendarProvider: text('calendar_provider'),
+  calendarEventId: text('calendar_event_id'),
+  cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
   createdById: integer('created_by_id').references(() => users.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A member taking one of the open times. */
+export const callBookings = pgTable('call_bookings', {
+  id: serial('id').primaryKey(),
+  slotId: integer('slot_id').notNull().references(() => callSlots.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  calendarEventId: text('calendar_event_id'), // the member's calendar invite, once Google is connected
+  cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });

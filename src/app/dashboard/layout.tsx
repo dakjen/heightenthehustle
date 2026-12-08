@@ -48,7 +48,7 @@ export default async function DashboardLayout({
       ? businesses.map((b) => ({ href: `/dashboard/businesses/${b.id}`, label: b.businessName, sub: true }))
       : []),
     ...(isExternal ? [{ href: "/dashboard/support", label: "Get Support" }] : []),
-    ...(isExternal ? [{ href: "/dashboard/meetings", label: "Meetings" }] : []),
+    ...(isExternal ? [{ href: "/dashboard/meetings", label: "Calls" }] : []),
     ...(isExternal ? [{ href: "/dashboard/documents", label: "My Documents" }] : []),
     ...(isExternal ? [{ href: "/dashboard/hth-class", label: "HTH Class" }] : []),
     ...(isExternal ? [{ href: "/dashboard/pitch-competition", label: "Pitch Competition" }] : []),
@@ -69,7 +69,7 @@ export default async function DashboardLayout({
       label: "Team Tools",
       items: [
         ...(isAdminArea ? [{ href: "/dashboard/admin/support", label: "Support Requests" }] : []),
-        ...(isAdminArea ? [{ href: "/dashboard/admin/meetings", label: "Meetings" }] : []),
+        ...(isAdminArea ? [{ href: "/dashboard/admin/meetings", label: "Calls" }] : []),
         ...(isAdminArea ? [{ href: "/dashboard/admin/documents", label: "Member Documents" }] : []),
         ...(isAdminArea ? [{ href: "/dashboard/admin/resources", label: "Manage Resources" }] : []),
         ...(isAdminArea ? [{ href: "/dashboard/admin/partners", label: "Partners & Referrals" }] : []),
