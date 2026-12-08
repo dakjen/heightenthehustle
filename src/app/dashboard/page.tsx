@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { count, eq, and, gte, desc, ne, sql } from "drizzle-orm";
+import { count, eq, and, gte, desc, ne, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { businesses, clientIntakeForms, cohortWaitlist, users, cohorts, supportRequests, documents, resourceClicks, resources, individualMessages, assignmentSubmissions } from "@/db/schema";
+import { businesses, clientIntakeForms, cohortWaitlist, users, cohorts, supportRequests, documents, resourceClicks, resources, individualMessages, assignmentSubmissions, type SecureDocument } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
+import { hiddenKindsFor } from "@/lib/documents";
+import type { UserSession } from "@/lib/session";
 import WelcomeModal from "@/app/components/WelcomeModal";
 import { getFeaturedCohort } from "./hth-class/cohort-actions";
 
@@ -125,8 +127,11 @@ async function MemberHome({ userId, name }: { userId: number; name: string }) {
   );
 }
 
-async function AdminHome({ name, role }: { name: string; role: string }) {
+async function AdminHome({ user }: { user: UserSession }) {
+  const { name, role } = user;
   const since = new Date(Date.now() - 30 * 86_400_000);
+  const hiddenKinds = hiddenKindsFor(user) as SecureDocument["kind"][];
+  const visibleDocs = hiddenKinds.length ? notInArray(documents.kind, hiddenKinds) : undefined;
   const [pending, members, newMembers, activeMembers, intakes, waitlist, openCohorts, openSupport, clicksAll, clicks30, messages30, docs, docsWaiting, submissions30, businessCount] = await Promise.all([
     safeCount(db.select({ n: count() }).from(users).where(eq(users.status, "pending"))),
     safeCount(db.select({ n: count() }).from(users).where(and(eq(users.role, "external"), eq(users.status, "approved")))),
@@ -139,8 +144,8 @@ async function AdminHome({ name, role }: { name: string; role: string }) {
     safeCount(db.select({ n: count() }).from(resourceClicks).where(eq(resourceClicks.action, "open"))),
     safeCount(db.select({ n: count() }).from(resourceClicks).where(and(eq(resourceClicks.action, "open"), gte(resourceClicks.clickedAt, since)))),
     safeCount(db.select({ n: count() }).from(individualMessages).where(gte(individualMessages.timestamp, since))),
-    safeCount(db.select({ n: count() }).from(documents)),
-    safeCount(db.select({ n: count() }).from(documents).where(eq(documents.status, "received"))),
+    safeCount(db.select({ n: count() }).from(documents).where(visibleDocs)),
+    safeCount(db.select({ n: count() }).from(documents).where(visibleDocs ? and(visibleDocs, eq(documents.status, "received")) : eq(documents.status, "received"))),
     safeCount(db.select({ n: count() }).from(assignmentSubmissions).where(gte(assignmentSubmissions.submittedAt, since))),
     safeCount(db.select({ n: count() }).from(businesses).where(eq(businesses.isArchived, false))),
   ]);
@@ -246,5 +251,5 @@ async function AdminHome({ name, role }: { name: string; role: string }) {
 export default async function DashboardPage() {
   const user = await requireUser();
   if (user.role === "external") return <MemberHome userId={user.id} name={user.name} />;
-  return <AdminHome name={user.name} role={user.role} />;
+  return <AdminHome user={user} />;
 }

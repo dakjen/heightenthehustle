@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { assignmentSubmissions } from "@/db/schema";
 import { getSession } from "@/app/login/actions";
 import { hasPermission } from "@/lib/auth";
+import { privateBlobToken } from "@/lib/blob-tokens";
 
 /** Private download of a homework file: the author or a teacher only. */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (sub.userId !== session.user.id && !hasPermission(session.user, "canManageClasses")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
-  const result = await get(sub.fileBlobPathname, { access: "private" });
+  const result = await get(sub.fileBlobPathname, { access: "private", token: privateBlobToken() });
   if (!result) return NextResponse.json({ error: "File missing from storage" }, { status: 404 });
   const disposition = new URL(request.url).searchParams.get("download") === "1" ? "attachment" : "inline";
   const safeName = (sub.fileName ?? "submission").replace(/["\r\n]/g, "_");

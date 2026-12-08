@@ -1,8 +1,9 @@
-// Lists PUBLIC blobs whose names look like a W-9, SSN card, EIN letter, passport or
-// driver's license, so anything uploaded before public uploads started refusing them
-// can be moved to the member's private documents. Read-only: it never changes or deletes.
+// Lists blobs in the PUBLIC Vercel Blob store whose names look like a W-9,
+// SSN card, EIN letter, passport or driver's license, so anything uploaded
+// before public uploads started refusing them can be moved to the member's
+// private documents store. Read-only: it never changes or deletes.
 // Usage: node scripts/find-public-sensitive-files.mjs
-// Needs BLOB_READ_WRITE_TOKEN in .env.local, and Node 22.18+ (it imports a .ts module).
+// Needs BLOB_READ_WRITE_TOKEN (the public store) in .env.local, and Node 22.18+ (it imports a .ts module).
 import { list } from "@vercel/blob";
 import dotenv from "dotenv";
 import { looksLikeSensitiveFile } from "../src/lib/document-rules.ts";

@@ -20,20 +20,41 @@ interface Props {
 export default function DocumentUploadForm({ kinds, businesses, ownerId, ownerName, defaultKind = "" }: Props) {
   const [state, formAction] = useActionState<FormState, FormData>(uploadDocument, { message: "" });
   const [kind, setKind] = useState(defaultKind);
+  const [kindError, setKindError] = useState("");
   const strict = needsPdfOrPhoto(kind);
   // W-9s and IDs go through the stricter upload kind: PDF or photo, 15 MB, checked again on the server.
   const { onSubmit, busy, progress, uploadError } = useDirectUploadForm(formAction, { file: strict ? "sensitive-document" : "document" });
   const errors = state.fieldErrors ?? {};
 
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    // Require a document type before uploading directly to storage, so a missing type
+    // never orphans a blob or sends a W-9 through the non-strict upload kind.
+    if (!kind) {
+      event.preventDefault();
+      setKindError("Choose a document type.");
+      return;
+    }
+    setKindError("");
+    return onSubmit(event);
+  }
+
   return (
-    <form onSubmit={onSubmit} className="space-y-5" noValidate key={state.message}>
+    <form onSubmit={handleSubmit} className="space-y-5" noValidate key={state.message}>
       {ownerId && <input type="hidden" name="ownerId" value={ownerId} />}
       <FormSection
         title={ownerName ? `Upload for ${ownerName}` : "Upload a document"}
         description="Stored privately. Only you and the HTH team can open it."
       >
-        <Field name="kind" label="Document type" required error={errors.kind}>
-          <select id="kind" name="kind" required value={kind} onChange={(e) => setKind(e.target.value)} className={inputClass} {...invalidProps("kind", errors)}>
+        <Field name="kind" label="Document type" required error={kindError || errors.kind}>
+          <select
+            id="kind"
+            name="kind"
+            required
+            value={kind}
+            onChange={(e) => { setKind(e.target.value); setKindError(""); }}
+            className={inputClass}
+            {...invalidProps("kind", kindError ? { ...errors, kind: kindError } : errors)}
+          >
             <option value="" disabled>Choose one…</option>
             {kinds.map((k) => <option key={k} value={k}>{k}</option>)}
           </select>

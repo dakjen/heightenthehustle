@@ -69,7 +69,7 @@ export const W9_STATUS_LABEL: Record<W9Status, string> = {
  */
 export function looksLikeSensitiveFile(name: string): boolean {
   const n = name.toLowerCase();
-  return /(^|[^a-z0-9])(f?w-?9|ssn|social[\s_-]*security|ein[\s_-]*letter|cp[\s_-]*575|passport|driver'?s?[\s_-]*licen[cs]e)([^a-z0-9]|$)/.test(n);
+  return /(^|[^a-z0-9])(f?w[\s_-]?9|ssn|social[\s_-]*security|ein[\s_-]*letter|cp[\s_-]*575|passport|driver'?s?[\s_-]*licen[cs]e)([^a-z0-9]|$)/.test(n);
 }
 
 export const SENSITIVE_FILE_MESSAGE =

@@ -37,7 +37,7 @@ export default function DocumentList({ documents, showOwner }: Props) {
   const [msg, setMsg] = useState("");
   const [rejecting, setRejecting] = useState<number | null>(null);
   const [reason, setReason] = useState("");
-  const [activity, setActivity] = useState<{ id: number; rows: DocumentActivity[] | null } | null>(null);
+  const [activity, setActivity] = useState<{ id: number; rows: DocumentActivity[] | null; error?: string } | null>(null);
 
   if (documents.length === 0) {
     return <p className="text-gray-600">No documents yet.</p>;
@@ -58,8 +58,12 @@ export default function DocumentList({ documents, showOwner }: Props) {
     if (activity?.id === id) return setActivity(null);
     setActivity({ id, rows: null });
     start(async () => {
-      const rows = await getDocumentActivity(id);
-      setActivity((current) => (current?.id === id ? { id, rows } : current));
+      try {
+        const rows = await getDocumentActivity(id);
+        setActivity((current) => (current?.id === id ? { id, rows } : current));
+      } catch {
+        setActivity((current) => (current?.id === id ? { id, rows: [], error: "Couldn't load activity. Please try again." } : current));
+      }
     });
   }
 
@@ -81,20 +85,26 @@ export default function DocumentList({ documents, showOwner }: Props) {
                     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${status.className}`}>{status.label}</span>
                   </p>
                   <p className="truncate text-sm text-gray-600">
-                    {d.kind} · {size(d.sizeBytes)} · {date.format(new Date(d.createdAt))}
+                    {d.kind} · {size(d.sizeBytes)} · <time suppressHydrationWarning dateTime={new Date(d.createdAt).toISOString()}>{date.format(new Date(d.createdAt))}</time>
                     {d.business ? ` · ${d.business.businessName}` : ""}
                     {showOwner ? ` · ${d.owner.name}` : ""}
                   </p>
                   {d.notes && <p className="mt-0.5 text-sm text-gray-500">{d.notes}</p>}
                   {d.status !== "received" && d.reviewedAt && (
                     <p className={`mt-0.5 text-sm ${d.status === "rejected" ? "text-red-700" : "text-gray-500"}`}>
-                      {d.status === "verified" ? "Verified" : "Rejected"} by {showOwner ? d.reviewedBy?.name ?? "a former team member" : "the HTH team"} on {date.format(new Date(d.reviewedAt))}
+                      {d.status === "verified" ? "Verified" : "Rejected"} by {showOwner ? d.reviewedBy?.name ?? "a former team member" : "the HTH team"} on{" "}
+                      <time suppressHydrationWarning dateTime={new Date(d.reviewedAt).toISOString()}>{date.format(new Date(d.reviewedAt))}</time>
                       {d.reviewNote ? `: ${d.reviewNote}` : ""}
                     </p>
                   )}
                   {showOwner && (
                     <p className="mt-0.5 text-xs text-gray-500">
-                      {d.lastOpened ? `Last opened by ${d.lastOpened.actorName} · ${dateTime.format(new Date(d.lastOpened.at))}` : "Not opened yet"}
+                      {d.lastOpened ? (
+                        <>
+                          Last opened by {d.lastOpened.actorName} ·{" "}
+                          <time suppressHydrationWarning dateTime={new Date(d.lastOpened.at).toISOString()}>{dateTime.format(new Date(d.lastOpened.at))}</time>
+                        </>
+                      ) : "Not opened yet"}
                       {" · "}
                       <button type="button" onClick={() => toggleActivity(d.id)} className="font-semibold text-[#910000] hover:underline">
                         {activity?.id === d.id ? "Hide activity" : "Activity"}
@@ -167,6 +177,8 @@ export default function DocumentList({ documents, showOwner }: Props) {
                 <div className="mt-3 rounded-lg bg-gray-50 px-4 py-3 text-sm">
                   {activity.rows === null ? (
                     <p className="text-gray-500">Loading…</p>
+                  ) : activity.error ? (
+                    <p className="text-red-700">{activity.error}</p>
                   ) : activity.rows.length === 0 ? (
                     <p className="text-gray-500">No activity recorded.</p>
                   ) : (
@@ -174,7 +186,7 @@ export default function DocumentList({ documents, showOwner }: Props) {
                       {activity.rows.map((a, i) => (
                         <li key={i} className="flex justify-between gap-4">
                           <span><span className={a.action === "denied" ? "font-semibold text-red-700" : "font-semibold text-gray-800"}>{ACTION_LABEL[a.action]}</span> by {a.actorName}</span>
-                          <span className="shrink-0 text-gray-500">{dateTime.format(new Date(a.at))}</span>
+                          <time suppressHydrationWarning dateTime={new Date(a.at).toISOString()} className="shrink-0 text-gray-500">{dateTime.format(new Date(a.at))}</time>
                         </li>
                       ))}
                     </ul>

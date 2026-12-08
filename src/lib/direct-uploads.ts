@@ -14,6 +14,7 @@
 import { head, del } from "@vercel/blob";
 import type { UserSession } from "@/lib/session";
 import { hasPermission } from "@/lib/auth";
+import { blobToken } from "@/lib/blob-tokens";
 import { chosenFile, checkUpload, uploadPublicFile, type UploadKind } from "@/lib/uploads";
 import { SENSITIVE_FILE_MESSAGE, SENSITIVE_MAX_BYTES, SENSITIVE_TYPES, looksLikeSensitiveFile } from "@/lib/document-rules";
 
@@ -126,18 +127,19 @@ export async function claimUpload(formData: FormData, field: string, kind: Direc
   }
 
   const rule = DIRECT_KINDS[kind];
+  const token = blobToken(rule.access);
   try {
     if (options.isTaken && (await options.isTaken(pathname))) {
       return { error: "That upload has already been used. Please choose the file again." };
     }
-    const meta = await head(pathname);
+    const meta = await head(pathname, { token });
     if (meta.size > rule.maxBytes || (meta.contentType && !typeAllowed(meta.contentType, rule.types))) {
-      await del(pathname).catch(() => undefined);
+      await del(pathname, { token }).catch(() => undefined);
       return { error: meta.size > rule.maxBytes ? `File must be ${Math.round(rule.maxBytes / MB)} MB or smaller.` : "That file type isn't accepted here." };
     }
     const fileName = typeof ref.name === "string" && ref.name ? ref.name.slice(0, 200) : pathname.split("/").pop() ?? "file";
     if (rule.refuseSensitiveNames && (looksLikeSensitiveFile(fileName) || looksLikeSensitiveFile(pathname))) {
-      await del(pathname).catch(() => undefined);
+      await del(pathname, { token }).catch(() => undefined);
       return { error: SENSITIVE_FILE_MESSAGE };
     }
     return { pathname: meta.pathname, url: meta.url, size: meta.size, contentType: meta.contentType || "application/octet-stream", fileName };

@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { getSession } from "@/app/login/actions";
 import { isStaff } from "@/lib/auth";
 import { w9StatusFor } from "@/lib/documents";
+import type { W9Status } from "@/lib/document-rules";
 
 // Only what the pages show. A whole user row would carry the password hash to the browser.
 const submitterColumns = { id: true, name: true, email: true } as const;
@@ -48,7 +49,10 @@ export async function getPitchSubmissionsForEvent(eventId: number) {
     orderBy: (submissions, { desc }) => [desc(submissions.submittedAt)],
   });
   // Prize money needs a W-9, so show each submitter's standing (status only, never the file).
-  const w9 = await w9StatusFor([...new Set(submissions.map((s) => s.userId))]);
+  const w9 = await w9StatusFor([...new Set(submissions.map((s) => s.userId))]).catch((error) => {
+    console.error("w9StatusFor failed (run `npm run db:apply`?):", error);
+    return {} as Record<number, W9Status>;
+  });
   return submissions.map((s) => ({ ...s, w9Status: w9[s.userId] ?? "missing" }));
 }
 
@@ -62,6 +66,9 @@ export async function getSubmissionById(submissionId: number) {
     },
   });
   if (!submission) return null;
-  const w9 = await w9StatusFor([submission.userId]);
+  const w9 = await w9StatusFor([submission.userId]).catch((error) => {
+    console.error("w9StatusFor failed (run `npm run db:apply`?):", error);
+    return {} as Record<number, W9Status>;
+  });
   return { ...submission, w9Status: w9[submission.userId] ?? "missing" };
 }

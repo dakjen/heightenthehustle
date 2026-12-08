@@ -2,10 +2,11 @@
 
 import { db } from "@/db";
 import { documents, documentAccessLog, documentKindEnum, businesses, users, type SecureDocument } from "@/db/schema";
-import { and, desc, eq, getTableColumns, notInArray } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, ne, notInArray } from "drizzle-orm";
 import { put, del } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
-import { claimUpload, isClaimError } from "@/lib/direct-uploads";
+import { privateBlobToken } from "@/lib/blob-tokens";
+import { claimUpload, directPrefix, isClaimError } from "@/lib/direct-uploads";
 import { getSession } from "@/lib/session";
 import { canAccessAdminArea, requireUser } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
@@ -68,9 +69,24 @@ async function isTaken(pathname: string): Promise<boolean> {
 async function discard(stored: { pathname: string } | null): Promise<void> {
   if (!stored) return;
   try {
-    if (!(await isTaken(stored.pathname))) await del(stored.pathname);
+    if (!(await isTaken(stored.pathname))) await del(stored.pathname, { token: privateBlobToken() });
   } catch (error) {
     console.warn("uploadDocument: could not remove an unused upload (the sweep will):", error);
+  }
+}
+
+/** Discard an unclaimed `file__blob` uploaded by `userId` when validation fails before `claimUpload`. */
+async function discardPendingBlob(formData: FormData, userId: number): Promise<void> {
+  const raw = formData.get("file__blob");
+  if (typeof raw !== "string" || !raw) return;
+  try {
+    const ref = JSON.parse(raw) as { pathname?: unknown };
+    const pathname = typeof ref.pathname === "string" ? ref.pathname : "";
+    const allowed = [directPrefix("document", userId), directPrefix("sensitive-document", userId)];
+    if (!pathname || pathname.includes("..") || !allowed.some((p) => pathname.startsWith(p))) return;
+    await discard({ pathname });
+  } catch {
+    // malformed JSON; nothing to discard
   }
 }
 
@@ -173,15 +189,22 @@ export async function uploadDocument(prevState: FormState, formData: FormData): 
   // Who will own this document? Staff may upload for a member; everyone else only for themselves.
   let owner = { id: me.id, name: me.name };
   if (ownerIdRaw && Number(ownerIdRaw) !== me.id) {
-    if (!canAccessAdminArea(me)) return { message: "", error: "You can only upload your own documents." };
+    if (!canAccessAdminArea(me)) {
+      await discardPendingBlob(formData, me.id);
+      return { message: "", error: "You can only upload your own documents." };
+    }
     const target = Number.isInteger(Number(ownerIdRaw))
       ? await db.query.users.findFirst({ where: and(eq(users.id, Number(ownerIdRaw)), eq(users.role, "external"), eq(users.status, "approved")), columns: { id: true, name: true } })
       : undefined;
-    if (!target) return { message: "", error: "That member wasn't found." };
+    if (!target) {
+      await discardPendingBlob(formData, me.id);
+      return { message: "", error: "That member wasn't found." };
+    }
     owner = target;
   }
   const onBehalf = owner.id !== me.id;
   if (kind && onBehalf && !canUploadFor(me, kind)) {
+    await discardPendingBlob(formData, me.id);
     return { message: "", error: "Only admins and team members with sensitive-document access can upload a W-9, ID or financials for a member." };
   }
 
@@ -201,7 +224,10 @@ export async function uploadDocument(prevState: FormState, formData: FormData): 
   if (isClaimError(claimed)) {
     fieldErrors.file = claimed.error;
   } else if (!upload) {
-    if (!(file instanceof File) || file.size === 0) fieldErrors.file = "Choose a file to upload.";
+    const hasPendingBlob = typeof formData.get("file__blob") === "string" && Boolean(formData.get("file__blob"));
+    if (!kind && hasPendingBlob) {
+      // A direct upload arrived without a document type; don't report a false missing-file error.
+    } else if (!(file instanceof File) || file.size === 0) fieldErrors.file = "Choose a file to upload.";
     else if (file.size > (strict ? SENSITIVE_MAX_BYTES : DOCUMENT_MAX_BYTES)) fieldErrors.file = "File must be 15 MB or smaller.";
     else if (!strict && file.type && !DOCUMENT_TYPES.has(file.type)) fieldErrors.file = "Upload a PDF, Word, Excel, PowerPoint, PNG or JPG file.";
     else small = file; // a W-9 or ID is checked from its bytes below
@@ -209,18 +235,22 @@ export async function uploadDocument(prevState: FormState, formData: FormData): 
 
   // A W-9 or ID must really be a PDF or a photo, whatever its name or the browser says.
   let sniffed: string | null = null;
+  let readFailed = false;
   if (strict && !fieldErrors.file && (upload || small)) {
     try {
       const start = upload ? await readBlobStart(upload.pathname) : new Uint8Array(await (small as File).slice(0, 1024).arrayBuffer());
       sniffed = sniffFileType(start);
     } catch (error) {
+      readFailed = true;
       console.error("uploadDocument: could not read the start of the file:", error);
     }
-    if (!sniffed) fieldErrors.file = "Upload your W-9 or ID as a PDF or a photo (PNG, JPG, WebP or HEIC).";
+    if (readFailed) fieldErrors.file = "We couldn't verify the uploaded file right now. Please try again.";
+    else if (!sniffed) fieldErrors.file = "Upload your W-9 or ID as a PDF or a photo (PNG, JPG, WebP or HEIC).";
   }
 
   if (!kind || Object.keys(fieldErrors).length) {
-    await discard(upload);
+    if (upload) await discard(upload);
+    else await discardPendingBlob(formData, me.id);
     return { message: "", error: "Please fix the highlighted fields.", fieldErrors };
   }
 
@@ -245,7 +275,12 @@ export async function uploadDocument(prevState: FormState, formData: FormData): 
       const f = small as File;
       const safeName = f.name.replace(/[^\w.-]+/g, "_").slice(-100);
       const contentType = sniffed ?? (f.type || "application/octet-stream");
-      const blob = await put(`documents/${owner.id}/${Date.now()}-${safeName}`, f, { access: "private", addRandomSuffix: true, contentType });
+      const blob = await put(`documents/${owner.id}/${Date.now()}-${safeName}`, f, {
+        access: "private",
+        addRandomSuffix: true,
+        contentType,
+        token: privateBlobToken(),
+      });
       stored = { pathname: blob.pathname, fileName: f.name.slice(0, 200), contentType, size: f.size };
     }
 
@@ -305,10 +340,12 @@ export async function reviewDocument(id: number, decision: "verified" | "rejecte
   if (!canReviewDocument(me, doc)) return { message: "", error: "You can't review your own documents." };
 
   try {
-    await db
+    const [updated] = await db
       .update(documents)
       .set({ status: decision, reviewedById: me.id, reviewedAt: new Date(), reviewNote: reason || null })
-      .where(eq(documents.id, id));
+      .where(eq(documents.id, id))
+      .returning({ id: documents.id });
+    if (!updated) return { message: "", error: "Document not found." };
   } catch (error) {
     console.error("reviewDocument failed:", error);
     return { message: "", error: "Couldn't save the review. Please try again." };
@@ -351,15 +388,28 @@ export async function deleteDocument(id: number): Promise<FormState> {
     return { message: "", error: "Verified documents stay on record. Ask an HTH admin if this one needs to be removed." };
   }
 
-  // The file goes first: a record without its file is harmless, a file without its record is a leak.
-  try {
-    await del(doc.blobPathname);
-  } catch (error) {
-    console.error("deleteDocument: blob delete failed:", error);
-    return { message: "", error: "We couldn't remove the file from storage, so nothing was deleted. Please try again." };
+  // Remove the database row first with the verified-status guard in the same statement,
+  // so a concurrent Verify can never have its file wiped by a non-admin, and double-clicks
+  // can't log duplicate deletes. If storage fails afterward, the nightly sweep removes the file.
+  const deleteWhere = me.role === "admin" ? eq(documents.id, id) : and(eq(documents.id, id), ne(documents.status, "verified"));
+  const [removed] = await db
+    .delete(documents)
+    .where(deleteWhere)
+    .returning({ id: documents.id, ownerId: documents.ownerId, kind: documents.kind, blobPathname: documents.blobPathname });
+  if (!removed) {
+    const current = await db.query.documents.findFirst({ where: eq(documents.id, id), columns: { status: true } });
+    if (current?.status === "verified") {
+      return { message: "", error: "Verified documents stay on record. Ask an HTH admin if this one needs to be removed." };
+    }
+    return { message: "", error: "Document not found." };
   }
-  await db.delete(documents).where(eq(documents.id, id));
-  await logDocumentEventQuietly(doc, "delete", me);
+
+  await logDocumentEventQuietly(removed, "delete", me);
+  try {
+    await del(removed.blobPathname, { token: privateBlobToken() });
+  } catch (error) {
+    console.error(`deleteDocument: record ${removed.id} deleted but file is still in storage; the sweep will remove it:`, error);
+  }
   revalidateDocuments();
   return { message: "Document deleted.", error: "" };
 }

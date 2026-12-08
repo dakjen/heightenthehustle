@@ -4,13 +4,15 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { documents } from "@/db/schema";
 import { getSession } from "@/lib/session";
+import { privateBlobToken } from "@/lib/blob-tokens";
 import { hit } from "@/lib/rate-limit";
-import { canOpenDocument, logDocumentEvent, logDocumentEventQuietly } from "@/lib/documents";
+import { canOpenDocument, checkSensitiveOpenRateLimit, logDocumentEvent, logDocumentEventQuietly } from "@/lib/documents";
 import { INLINE_TYPES, isSensitiveKind } from "@/lib/document-rules";
 
 /** Opening other members' W-9s, IDs and financials, per staff member. Enough for a review session, not for a bulk export. */
 const SENSITIVE_OPENS_PER_WINDOW = 60;
 const SENSITIVE_WINDOW_MS = 15 * 60 * 1000;
+const PG_INT4_MAX = 2_147_483_647;
 
 /** `attachment; filename="…"; filename*=UTF-8''…`, safe for any name a member gave the file. */
 function contentDisposition(type: "inline" | "attachment", fileName: string): string {
@@ -33,7 +35,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const { id } = await params;
   const docId = Number(id);
-  if (!Number.isInteger(docId)) return NextResponse.json({ error: "Bad request" }, { status: 400 });
+  if (!Number.isInteger(docId) || docId < 1 || docId > PG_INT4_MAX) return NextResponse.json({ error: "Bad request" }, { status: 400 });
 
   const doc = await db.query.documents.findFirst({ where: eq(documents.id, docId) });
   // Not allowed looks the same as not found, so ids can't be probed for what exists.
@@ -45,7 +47,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const sensitive = isSensitiveKind(doc.kind);
   if (sensitive && doc.ownerId !== me.id) {
-    const limit = hit(`sensitive-doc:${me.id}`, SENSITIVE_OPENS_PER_WINDOW, SENSITIVE_WINDOW_MS);
+    let limit: { limited: boolean; retryAfterSeconds: number };
+    try {
+      limit = await checkSensitiveOpenRateLimit(me.id, SENSITIVE_OPENS_PER_WINDOW, SENSITIVE_WINDOW_MS);
+    } catch (error) {
+      console.error("document download: could not check global rate limit, falling back to in-memory:", error);
+      limit = hit(`sensitive-doc:${me.id}`, SENSITIVE_OPENS_PER_WINDOW, SENSITIVE_WINDOW_MS);
+    }
     if (limit.limited) {
       await logDocumentEventQuietly(doc, "denied", me);
       return NextResponse.json(
@@ -63,12 +71,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (sensitive) return NextResponse.json({ error: "We couldn't record this access, so the file wasn't opened. Please try again." }, { status: 503 });
   }
 
-  const result = await get(doc.blobPathname, { access: "private" });
+  const result = await get(doc.blobPathname, { access: "private", token: privateBlobToken() });
   if (!result || result.statusCode !== 200) return NextResponse.json({ error: "File missing from storage" }, { status: 404 });
 
+  const contentLength = result.blob.size || doc.sizeBytes;
   const headers: Record<string, string> = {
     "Content-Type": inline ? doc.contentType : "application/octet-stream",
-    "Content-Length": String(result.blob.size ?? doc.sizeBytes),
+    ...(contentLength > 0 ? { "Content-Length": String(contentLength) } : {}),
     "Content-Disposition": contentDisposition(inline ? "inline" : "attachment", doc.fileName),
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",

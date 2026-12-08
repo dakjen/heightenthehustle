@@ -363,6 +363,7 @@ export const documentAccessLog = pgTable('document_access_log', {
   index('document_access_log_document_idx').on(t.documentId),
   index('document_access_log_owner_idx').on(t.ownerId),
   index('document_access_log_created_idx').on(t.createdAt),
+  index('document_access_log_actor_created_idx').on(t.actorId, t.createdAt),
 ]);
 
 // --- Password resets ---

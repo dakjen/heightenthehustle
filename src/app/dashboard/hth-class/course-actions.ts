@@ -8,6 +8,7 @@ import {
 import { put, del } from "@vercel/blob";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { publicBlobToken } from "@/lib/blob-tokens";
 import { claimUpload, isClaimError } from "@/lib/direct-uploads";
 import { getSession } from "@/app/login/actions";
 import { hasPermission, requirePermission } from "@/lib/auth";
@@ -413,7 +414,7 @@ export async function uploadAttachment(prevState: FormState, formData: FormData)
     } else {
       const upload = file as File;
       const safeName = upload.name.replace(/[^\w.-]+/g, "_");
-      const blob = await put(`course-materials/${classId}/${Date.now()}-${safeName}`, upload, { access: "public", addRandomSuffix: true });
+      const blob = await put(`course-materials/${classId}/${Date.now()}-${safeName}`, upload, { access: "public", addRandomSuffix: true, token: publicBlobToken() });
       stored = { url: blob.url, fileName: upload.name, contentType: upload.type || "application/octet-stream", size: upload.size };
     }
     if (!title) title = stored.fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
@@ -434,7 +435,7 @@ export async function deleteAttachment(id: number): Promise<FormState> {
   const row = await db.query.courseAttachments.findFirst({ where: eq(courseAttachments.id, id) });
   if (!row) return { message: "", error: "File not found." };
   try {
-    await del(row.url);
+    await del(row.url, { token: publicBlobToken() });
   } catch (error) {
     console.warn("Blob delete failed (removing record anyway):", error);
   }

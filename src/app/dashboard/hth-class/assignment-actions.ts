@@ -8,6 +8,7 @@ import {
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { put, del } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
+import { privateBlobToken } from "@/lib/blob-tokens";
 import { claimUpload, isClaimError } from "@/lib/direct-uploads";
 import { getSession } from "@/app/login/actions";
 import { hasPermission, requirePermission } from "@/lib/auth";
@@ -92,14 +93,14 @@ export async function submitAssignment(prevState: FormState, formData: FormData)
     let filePatch: Partial<AssignmentSubmission> = {};
     let attachedName: string | null = null;
     if (claimed && !isClaimError(claimed)) {
-      if (existing?.fileBlobPathname) { try { await del(existing.fileBlobPathname); } catch { /* ignore */ } }
+      if (existing?.fileBlobPathname) { try { await del(existing.fileBlobPathname, { token: privateBlobToken() }); } catch { /* ignore */ } }
       filePatch = { fileName: claimed.fileName, fileBlobPathname: claimed.pathname, fileContentType: claimed.contentType, fileSizeBytes: claimed.size };
       attachedName = claimed.fileName;
     } else if (hasFile) {
       const f = file as File;
       const safeName = f.name.replace(/[^\w.-]+/g, "_");
-      const blob = await put(`submissions/${a.classId}/${me.id}/${Date.now()}-${safeName}`, f, { access: "private", addRandomSuffix: true });
-      if (existing?.fileBlobPathname) { try { await del(existing.fileBlobPathname); } catch { /* ignore */ } }
+      const blob = await put(`submissions/${a.classId}/${me.id}/${Date.now()}-${safeName}`, f, { access: "private", addRandomSuffix: true, token: privateBlobToken() });
+      if (existing?.fileBlobPathname) { try { await del(existing.fileBlobPathname, { token: privateBlobToken() }); } catch { /* ignore */ } }
       filePatch = { fileName: f.name, fileBlobPathname: blob.pathname, fileContentType: f.type || "application/octet-stream", fileSizeBytes: f.size };
       attachedName = f.name;
     }
@@ -179,7 +180,8 @@ export async function deleteAssignment(id: number): Promise<FormState> {
   await requirePermission("canManageClasses");
   try {
     const subs = await db.query.assignmentSubmissions.findMany({ where: eq(assignmentSubmissions.assignmentId, id), columns: { fileBlobPathname: true } });
-    await Promise.all(subs.filter((s) => s.fileBlobPathname).map((s) => del(s.fileBlobPathname!).catch(() => undefined)));
+    const token = subs.some((s) => s.fileBlobPathname) ? privateBlobToken() : null;
+    await Promise.all(subs.filter((s) => s.fileBlobPathname).map((s) => del(s.fileBlobPathname!, { token: token! }).catch(() => undefined)));
     await db.delete(assignments).where(eq(assignments.id, id));
     revalidate();
     return { message: "Assignment deleted.", error: "" };

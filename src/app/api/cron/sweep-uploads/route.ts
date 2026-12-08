@@ -4,6 +4,9 @@ import { list, del } from "@vercel/blob";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { documents } from "@/db/schema";
+import { privateBlobToken } from "@/lib/blob-tokens";
+
+export const dynamic = "force-dynamic";
 
 /**
  * Nightly clean-up of private document files that no record points at:
@@ -37,6 +40,7 @@ function authorized(request: Request): boolean {
 export async function GET(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const token = privateBlobToken();
   // Collect first, delete after, so the brake can look at the whole picture.
   const cutoff = Date.now() - MIN_AGE_MS;
   let old = 0;
@@ -44,7 +48,7 @@ export async function GET(request: Request) {
   for (const prefix of PREFIXES) {
     let cursor: string | undefined;
     do {
-      const page = await list({ prefix, cursor, limit: 1000 });
+      const page = await list({ prefix, cursor, limit: 1000, token });
       const aged = page.blobs.filter((b) => new Date(b.uploadedAt).getTime() < cutoff).map((b) => b.pathname);
       old += aged.length;
       if (aged.length) {
@@ -61,7 +65,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ checked: old, orphans: orphans.length, removed: 0, skipped: "too many orphans" }, { status: 409 });
   }
 
-  for (let i = 0; i < orphans.length; i += 500) await del(orphans.slice(i, i + 500));
+  for (let i = 0; i < orphans.length; i += 500) await del(orphans.slice(i, i + 500), { token });
   if (orphans.length) console.log(`sweep-uploads: removed ${orphans.length} unreferenced document file(s).`);
   return NextResponse.json({ checked: old, removed: orphans.length });
 }

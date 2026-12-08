@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { getSession } from "@/lib/session";
+import { blobToken } from "@/lib/blob-tokens";
 import { DIRECT_KINDS, directPrefix, isDirectKind, mayUpload } from "@/lib/direct-uploads";
+import { SENSITIVE_FILE_MESSAGE, looksLikeSensitiveFile } from "@/lib/document-rules";
 
 /** Tells the signed-in user where and how they may upload a given kind of file. */
 export async function GET(request: Request) {
@@ -21,7 +23,15 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const body = (await request.json()) as HandleUploadBody;
   try {
+    if (body?.type !== "blob.generate-client-token") {
+      return NextResponse.json({ error: "Unsupported upload event" }, { status: 400 });
+    }
+    const kind = body.payload?.clientPayload;
+    if (!isDirectKind(kind)) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 400 });
+    }
     const result = await handleUpload({
+      token: blobToken(DIRECT_KINDS[kind].access),
       body,
       request,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
@@ -30,6 +40,7 @@ export async function POST(request: Request) {
         if (!isDirectKind(clientPayload) || !mayUpload(session.user, clientPayload)) throw new Error("Not allowed");
         if (!pathname.startsWith(directPrefix(clientPayload, session.user.id)) || pathname.includes("..")) throw new Error("Bad upload path");
         const rule = DIRECT_KINDS[clientPayload];
+        if (rule.refuseSensitiveNames && looksLikeSensitiveFile(pathname)) throw new Error(SENSITIVE_FILE_MESSAGE);
         return { allowedContentTypes: rule.types, maximumSizeInBytes: rule.maxBytes, addRandomSuffix: true };
       },
     });

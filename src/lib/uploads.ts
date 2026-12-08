@@ -13,6 +13,7 @@
  * to private storage via `src/app/dashboard/documents/actions.ts`.
  */
 import { put } from "@vercel/blob";
+import { publicBlobToken } from "@/lib/blob-tokens";
 import { SENSITIVE_FILE_MESSAGE, looksLikeSensitiveFile } from "@/lib/document-rules";
 
 export const IMAGE_MAX_BYTES = 4 * 1024 * 1024; // 4 MB: these go through the server, which rejects requests over ~4.5 MB
@@ -79,6 +80,7 @@ export async function uploadPublicFile(file: File, folder: string, ownerId: numb
   const blob = await put(`${folder}/${ownerId}/${Date.now()}-${safeName}`, file, {
     access: "public",
     addRandomSuffix: true,
+    token: publicBlobToken(),
   });
   return blob.url;
 }

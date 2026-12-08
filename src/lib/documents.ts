@@ -14,13 +14,14 @@
  * A plain module, not `"use server"`: these helpers take ids from the caller
  * and must never be reachable as server actions.
  */
-import { and, desc, eq, inArray, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, min, ne, or } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { del, get } from "@vercel/blob";
 import { db } from "@/db";
 import { documentAccessLog, documentActionEnum, documents, users, type SecureDocument } from "@/db/schema";
 import type { UserSession } from "@/lib/session";
 import { canAccessAdminArea } from "@/lib/auth";
+import { privateBlobToken } from "@/lib/blob-tokens";
 import { clientIp } from "@/lib/rate-limit";
 import { sendEmail } from "@/lib/email";
 import { SENSITIVE_DOCUMENT_KINDS, bestW9Status, isSensitiveKind, type DocumentStatus, type W9Status } from "@/lib/document-rules";
@@ -109,6 +110,36 @@ export async function lastOpened(documentIds: number[]): Promise<Map<number, { a
   return map;
 }
 
+/**
+ * Global rate limit for opening other members' sensitive documents, backed by
+ * `document_access_log` so the cap holds across all serverless instances.
+ */
+export async function checkSensitiveOpenRateLimit(
+  actorId: number,
+  limit: number,
+  windowMs: number,
+): Promise<{ limited: boolean; retryAfterSeconds: number }> {
+  const now = Date.now();
+  const since = new Date(now - windowMs);
+  const [row] = await db
+    .select({ n: count(), oldest: min(documentAccessLog.createdAt) })
+    .from(documentAccessLog)
+    .where(
+      and(
+        eq(documentAccessLog.actorId, actorId),
+        ne(documentAccessLog.ownerId, actorId),
+        inArray(documentAccessLog.kind, SENSITIVE_DOCUMENT_KINDS as SecureDocument["kind"][]),
+        inArray(documentAccessLog.action, ["view", "download"]),
+        gte(documentAccessLog.createdAt, since),
+      ),
+    );
+  const n = row?.n ?? 0;
+  if (n < limit) return { limited: false, retryAfterSeconds: 0 };
+  const oldestMs = row?.oldest ? new Date(row.oldest).getTime() : now;
+  const retryAfterSeconds = Math.max(1, Math.ceil((oldestMs + windowMs - now) / 1000));
+  return { limited: true, retryAfterSeconds };
+}
+
 // ---------- File checks ----------
 
 const HEIF_BRANDS = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1"]);
@@ -132,7 +163,12 @@ export function sniffFileType(bytes: Uint8Array): string | null {
 
 /** The first `length` bytes of a private blob, without downloading the rest. */
 export async function readBlobStart(pathname: string, length = 1024): Promise<Uint8Array> {
-  const result = await get(pathname, { access: "private", useCache: false, headers: { Range: `bytes=0-${length - 1}` } });
+  const result = await get(pathname, {
+    access: "private",
+    useCache: false,
+    token: privateBlobToken(),
+    headers: { Range: `bytes=0-${length - 1}` },
+  });
   if (!result || result.statusCode !== 200) throw new Error(`readBlobStart: ${pathname} not found`);
   const reader = result.stream.getReader();
   const chunks: Uint8Array[] = [];
@@ -192,13 +228,13 @@ export async function deleteUserAndDocuments(userId: number, actor: Actor): Prom
   const ip = await requestIp();
   const ops: [BatchItem<"pg">, ...BatchItem<"pg">[]] = [
     db.insert(documentAccessLog).values(owned.map((d) => logRow(d, "delete", actor, ip))),
-    db.delete(documents).where(eq(documents.ownerId, userId)),
+    db.delete(documents).where(inArray(documents.id, owned.map((d) => d.id))),
     removeUser,
   ];
   await db.batch(ops);
 
   try {
-    await del(owned.map((d) => d.blobPathname));
+    await del(owned.map((d) => d.blobPathname), { token: privateBlobToken() });
   } catch (error) {
     console.error(`deleteUserAndDocuments: user ${userId} deleted but ${owned.length} file(s) are still in storage; the sweep will remove them:`, error);
   }

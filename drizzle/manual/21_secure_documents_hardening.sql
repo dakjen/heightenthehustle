@@ -48,3 +48,4 @@ CREATE TABLE IF NOT EXISTS "document_access_log" (
 CREATE INDEX IF NOT EXISTS "document_access_log_document_idx" ON "document_access_log" ("document_id");
 CREATE INDEX IF NOT EXISTS "document_access_log_owner_idx" ON "document_access_log" ("owner_id");
 CREATE INDEX IF NOT EXISTS "document_access_log_created_idx" ON "document_access_log" ("created_at");
+CREATE INDEX IF NOT EXISTS "document_access_log_actor_created_idx" ON "document_access_log" ("actor_id", "created_at");
