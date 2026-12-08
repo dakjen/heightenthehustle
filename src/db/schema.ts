@@ -1,4 +1,4 @@
-import { pgTable, serial, text, varchar, pgEnum, boolean, integer, numeric, timestamp, uniqueIndex, index, AnyPgColumn } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, varchar, pgEnum, boolean, integer, numeric, timestamp, uniqueIndex, index, jsonb, AnyPgColumn } from 'drizzle-orm/pg-core';
 import { relations, InferSelectModel } from 'drizzle-orm';
 
 // --- Enums ---
@@ -243,6 +243,158 @@ export const businessToCompetition = pgTable('business_to_competition', {
   businessId: integer('business_id').notNull().references(() => businesses.id),
   competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id),
   status: text('status').default('assigned'), // e.g., 'assigned', 'participating', 'winner'
+});
+
+// Who was chosen at a pitch competition, and their place. A winner may not have a portal account.
+export const pitchWinners = pgTable('pitch_winners', {
+  id: serial('id').primaryKey(),
+  competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  place: integer('place').notNull(), // 1 = first place
+  businessName: text('business_name').notNull(),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('pitch_winners_event_place_idx').on(t.competitionEventId, t.place)]);
+
+// --- Partners and referrals ---
+/** An outside business HTH sends members to. Shown on the Resources page when published. */
+export const partners = pgTable('partners', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  specialty: text('specialty'), // short label, e.g. "Bookkeeping" or "Small business law"
+  description: text('description'),
+  url: text('url'),
+  contactName: text('contact_name'),
+  contactEmail: text('contact_email'), // where "you have a referral" emails go
+  contactUserId: integer('contact_user_id').references(() => users.id, { onDelete: 'set null' }), // their portal login, if they have one
+  acceptsReferrals: boolean('accepts_referrals').notNull().default(true), // false = link only
+  isPublished: boolean('is_published').notNull().default(false),
+  position: integer('position').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A member asking to be referred to a partner. The team sends it on; only then can the partner see it. */
+export const partnerReferrals = pgTable('partner_referrals', {
+  id: serial('id').primaryKey(),
+  partnerId: integer('partner_id').notNull().references(() => partners.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  businessId: integer('business_id').references(() => businesses.id, { onDelete: 'set null' }),
+  businessName: text('business_name').notNull(),
+  message: text('message'), // what the member needs
+  status: text('status').notNull().default('requested'), // requested | sent | contacted | closed | declined
+  teamNote: text('team_note'), // staff only
+  partnerNote: text('partner_note'), // written by the partner, seen by staff
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// --- Lesson quizzes and certificates ---
+export type QuizQuestion = { q: string; options: string[]; answer: number; why: string };
+
+/** A short multiple-choice quiz for one lesson. Kept beside the lesson so lesson queries never carry the answers. */
+export const lessonQuizzes = pgTable('lesson_quizzes', {
+  lessonId: integer('lesson_id').primaryKey().references(() => lessons.id, { onDelete: 'cascade' }),
+  questions: jsonb('questions').$type<QuizQuestion[]>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A member's latest result on a lesson quiz. Once passed, it stays passed. */
+export const quizResults = pgTable('quiz_results', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  lessonId: integer('lesson_id').notNull().references(() => lessons.id, { onDelete: 'cascade' }),
+  score: integer('score').notNull(),
+  total: integer('total').notNull(),
+  passed: boolean('passed').notNull(),
+  attempts: integer('attempts').notNull().default(1),
+  takenAt: timestamp('taken_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('quiz_results_user_lesson_idx').on(t.userId, t.lessonId)]);
+
+/** Issued once when a member finishes every lesson in a course. The name and title are kept as they were on that day. */
+export const certificates = pgTable('certificates', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  classId: integer('class_id').notNull().references(() => classes.id, { onDelete: 'cascade' }),
+  code: text('code').notNull().unique(),
+  recipientName: text('recipient_name').notNull(),
+  courseTitle: text('course_title').notNull(),
+  lessonCount: integer('lesson_count').notNull(),
+  issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('certificates_user_class_idx').on(t.userId, t.classId)]);
+
+// --- Pitch competition command center ---
+/** Per-competition settings. Kept beside the event so older queries on the event table are unaffected. */
+export const pitchEventSettings = pgTable('pitch_event_settings', {
+  competitionEventId: integer('competition_event_id').primaryKey().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  location: text('location'),
+  eventTime: text('event_time'), // free text, e.g. "10:00 AM to 2:00 PM"
+  isPublished: boolean('is_published').notNull().default(false), // members can see it
+  applicationsOpenAt: timestamp('applications_open_at', { withTimezone: true }),
+  applicationsCloseAt: timestamp('applications_close_at', { withTimezone: true }),
+  applicationIntro: text('application_intro'), // shown at the top of the application form
+  schedule: text('schedule'), // day-of schedule, emailed to the people chosen to pitch
+  deckDueAt: timestamp('deck_due_at', { withTimezone: true }), // final pitch deck deadline
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One question on a competition's application form. */
+export const pitchQuestions = pgTable('pitch_questions', {
+  id: serial('id').primaryKey(),
+  competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull().default(0),
+  label: text('label').notNull(),
+  help: text('help'),
+  type: text('type').notNull().default('short'), // short | long | number | money | choice | yesno | file
+  options: text('options').array(), // for "choice"
+  required: boolean('required').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A member's application to one competition. One per member per competition. */
+export const pitchApplications = pgTable('pitch_applications', {
+  id: serial('id').primaryKey(),
+  competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  businessId: integer('business_id').references(() => businesses.id, { onDelete: 'set null' }),
+  businessName: text('business_name').notNull(),
+  status: text('status').notNull().default('submitted'), // submitted | accepted | waitlisted | declined
+  answers: jsonb('answers').$type<Record<string, string>>().notNull().default({}), // question id -> answer
+  submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  reviewedById: integer('reviewed_by_id').references(() => users.id, { onDelete: 'set null' }),
+  teamNotes: text('team_notes'), // staff only, never shown to the member
+  chosenNotifiedAt: timestamp('chosen_notified_at', { withTimezone: true }), // "you've been chosen" email sent
+  scheduleSentAt: timestamp('schedule_sent_at', { withTimezone: true }),
+  // Final pitch deck: one private file, locked once submitted.
+  deckFileName: text('deck_file_name'),
+  deckContentType: text('deck_content_type'),
+  deckSizeBytes: integer('deck_size_bytes'),
+  deckBlobPathname: text('deck_blob_pathname'),
+  deckSubmittedAt: timestamp('deck_submitted_at', { withTimezone: true }),
+}, (t) => [uniqueIndex('pitch_applications_event_user_idx').on(t.competitionEventId, t.userId)]);
+
+/** Files attached to an application. Stored privately; downloaded through /api/pitch/files/[id]. */
+export const pitchApplicationFiles = pgTable('pitch_application_files', {
+  id: serial('id').primaryKey(),
+  applicationId: integer('application_id').notNull().references(() => pitchApplications.id, { onDelete: 'cascade' }),
+  questionId: integer('question_id').references(() => pitchQuestions.id, { onDelete: 'set null' }),
+  label: text('label').notNull(),
+  fileName: text('file_name').notNull(),
+  contentType: text('content_type').notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  blobPathname: text('blob_pathname').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Photos members upload from a competition. */
+export const pitchPhotos = pgTable('pitch_photos', {
+  id: serial('id').primaryKey(),
+  competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  url: text('url').notNull(),
+  fileName: text('file_name').notNull(),
+  caption: text('caption'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 // --- HTH curriculum cohorts + waitlist ---
@@ -541,6 +693,37 @@ export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
   }),
 }));
 
+export const partnersRelations = relations(partners, ({ one, many }) => ({
+  contactUser: one(users, { fields: [partners.contactUserId], references: [users.id] }),
+  referrals: many(partnerReferrals),
+}));
+
+export const partnerReferralsRelations = relations(partnerReferrals, ({ one }) => ({
+  partner: one(partners, { fields: [partnerReferrals.partnerId], references: [partners.id] }),
+  user: one(users, { fields: [partnerReferrals.userId], references: [users.id] }),
+  business: one(businesses, { fields: [partnerReferrals.businessId], references: [businesses.id] }),
+}));
+
+export const pitchApplicationsRelations = relations(pitchApplications, ({ one, many }) => ({
+  user: one(users, { fields: [pitchApplications.userId], references: [users.id] }),
+  business: one(businesses, { fields: [pitchApplications.businessId], references: [businesses.id] }),
+  competitionEvent: one(pitchCompetitionEvents, { fields: [pitchApplications.competitionEventId], references: [pitchCompetitionEvents.id] }),
+  files: many(pitchApplicationFiles),
+}));
+
+export const pitchApplicationFilesRelations = relations(pitchApplicationFiles, ({ one }) => ({
+  application: one(pitchApplications, { fields: [pitchApplicationFiles.applicationId], references: [pitchApplications.id] }),
+}));
+
+export const pitchPhotosRelations = relations(pitchPhotos, ({ one }) => ({
+  user: one(users, { fields: [pitchPhotos.userId], references: [users.id] }),
+}));
+
+export const pitchWinnersRelations = relations(pitchWinners, ({ one }) => ({
+  user: one(users, { fields: [pitchWinners.userId], references: [users.id] }),
+  competitionEvent: one(pitchCompetitionEvents, { fields: [pitchWinners.competitionEventId], references: [pitchCompetitionEvents.id] }),
+}));
+
 export const businessToCompetitionRelations = relations(businessToCompetition, ({ one }) => ({
   business: one(businesses, {
     fields: [businessToCompetition.businessId],
@@ -612,3 +795,13 @@ export const assignmentSubmissionsRelations = relations(assignmentSubmissions, (
   cohort: one(cohorts, { fields: [assignmentSubmissions.cohortId], references: [cohorts.id] }),
   gradedBy: one(users, { fields: [assignmentSubmissions.gradedById], references: [users.id], relationName: 'submission_grader' }),
 }));
+
+export type PitchEventSettings = InferSelectModel<typeof pitchEventSettings>;
+export type PitchQuestion = InferSelectModel<typeof pitchQuestions>;
+export type PitchApplication = InferSelectModel<typeof pitchApplications>;
+export type PitchApplicationFile = InferSelectModel<typeof pitchApplicationFiles>;
+export type PitchPhoto = InferSelectModel<typeof pitchPhotos>;
+export type Certificate = InferSelectModel<typeof certificates>;
+export type QuizResult = InferSelectModel<typeof quizResults>;
+export type Partner = InferSelectModel<typeof partners>;
+export type PartnerReferral = InferSelectModel<typeof partnerReferrals>;

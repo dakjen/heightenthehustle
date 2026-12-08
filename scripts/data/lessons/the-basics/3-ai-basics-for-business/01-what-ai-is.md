@@ -91,3 +91,26 @@ When you finish, you have a working account and a real answer about your own bus
 ## What you walk away with
 
 A free AI account on your business email, a real answer about your own business, and a working rule for every future use: AI drafts fast, and you review everything before it goes out.
+
+## Quiz
+
+1. An AI tool gives you a renewal deadline for your business license, and you need to plan around it. What do you do next?
+- [ ] Ask the same tool again to see if the date repeats
+- [ ] Rely on it, since the answer was specific and confident
+- [x] Check the deadline with a real source before you act
+- [ ] Move to a paid plan, since paid answers are verified
+> Why: The lesson says a confident tone is not proof. Deadlines and license requirements get checked at a real source before you rely on them.
+
+2. You asked how a two-chair barbershop can bring back customers who stopped coming, and the answer was generic. What does the lesson say to do?
+- [x] Add details about your business and ask again in the same chat
+- [ ] Switch to a different AI tool and repeat the question
+- [ ] Upgrade to a paid plan to get more specific answers
+- [ ] Open a new chat and send the same question again
+> Why: A general question gets a general answer. The fix in the lesson is to add details about your business and follow up in the same chat.
+
+3. You search your phone's app store for an AI tool and see several apps with near-identical names. What do you do before you install?
+- [ ] Pick the one with the highest star rating
+- [ ] Pick the one at the top of the search results
+- [ ] Pick the one offering the longest free trial
+- [x] Confirm the developer is the real company
+> Why: Copycat apps borrow the names of real tools and can charge you or collect what you type. The lesson says to confirm the company name first.

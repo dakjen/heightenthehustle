@@ -109,3 +109,26 @@ You are done when you have one workbook with March and April tabs, a chart on ea
 ## What you walk away with
 
 You can show your numbers in a chart, keep a running record month by month, and share financial information with a bookkeeper, lender, or partner without exposing sensitive records.
+
+## Quiz
+
+1. You are charting the actual expenses for Sharp Lines Barbershop. Which cells do you select?
+- [x] A6 to A10 and C6 to C10, with the total row left out
+- [ ] A6 to A11 and C6 to C11, with the total row included
+- [ ] A6 to A10 and B6 to B10, the Planned column
+- [ ] A1 to D13, the whole tracker with its headings
+> Why: The category names are in A6 through A10 and the actual amounts in C6 through C10. Including the total row adds one giant bar that dwarfs the rest.
+
+2. A lender asks for March expenses. Your workbook also has a tab with customer names. What do you send?
+- [ ] The workbook, shared as Can view
+- [x] A PDF of the March sheet only
+- [ ] A copy of the workbook by email
+- [ ] The workbook, shared as Can edit
+> Why: Sharing a workbook shares every tab in it. A PDF of one sheet shares only that sheet, and it cannot be changed by accident.
+
+3. March is finished and you are setting up April in the tracker. What do you do?
+- [ ] Clear March's Actual numbers and type April's over them
+- [ ] Start a new blank workbook and rebuild the formulas
+- [x] Copy the March tab, rename it, and clear only the typed Actual numbers
+- [ ] Copy the March tab and delete the total rows to start clean
+> Why: Each month gets its own tab so the history stays. On the copy you clear only the Actual numbers you typed, and the formulas show zero until new numbers go in.

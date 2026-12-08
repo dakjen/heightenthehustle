@@ -112,3 +112,26 @@ You finish with a QuickBooks account that is connected to your business bank acc
 ## What you walk away with
 
 A business-only bank account, a QuickBooks account with that bank connected and your key settings checked, and a clear view of where the money goes.
+
+## Quiz
+
+1. Dee pays $40 a month for menu design software on a personal card and it never gets recorded. What does that cost her over a year?
+- [ ] Nothing, because the money was spent either way
+- [ ] A notice from the IRS about $480 in missing records
+- [ ] Her profit looks $480 lower than it really was
+- [x] Her profit looks $480 higher and she pays tax on it
+> Why: An unrecorded expense never lowers the profit you are taxed on. Dee would pay tax on $480 she already spent, and nothing would flag it.
+
+2. QuickBooks has finished importing your bank transactions. What do you do before you categorize any of them?
+- [ ] Confirm every suggested category to clear the list
+- [x] Scroll the whole list for repeat vendors and personal charges
+- [ ] Create a category for each vendor you see
+- [ ] Delete anything older than the current month
+> Why: The lesson says to read the list before you label it. The patterns tell you which categories you will need, so you do not build ones you never use.
+
+3. Dee's sorted month shows food and ingredients at $1,900 of her $3,200 in expenses. What does that tell her?
+- [x] Where a better supplier price or tighter menu moves profit most
+- [ ] That kitchen rental is the first cost to renegotiate
+- [ ] That marketing spend should rise to bring in more income
+- [ ] That her profit for the month was lower than $2,000
+> Why: Because the spending is sorted, Dee can see food is her biggest cost by far. That is where a better price or a tighter menu would move profit most.

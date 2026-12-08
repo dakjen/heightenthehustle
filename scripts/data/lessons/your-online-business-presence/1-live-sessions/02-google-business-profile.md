@@ -93,3 +93,26 @@ Finished result: a profile with verification under way, photos and services in p
 ## What you walk away with
 
 A Google Business Profile that is set up, in verification, and stocked with photos and services, plus a review-ask message you can reuse for every happy customer.
+
+## Quiz
+
+1. A catering company is choosing its primary category. Which choice puts it in front of people searching for a caterer?
+- [ ] Restaurant, since it covers all food businesses
+- [ ] Food and drink, to reach the widest audience
+- [ ] Restaurant now, with Caterer added as a secondary later
+- [x] Caterer, the most specific category that fits
+> Why: The primary category carries the most weight, and the lesson says to pick the most specific one that fits. "Restaurant" shows the business to people who want a table tonight.
+
+2. You run a mobile detailing business from home and drive to every customer. How should the profile handle your location?
+- [ ] Show your home address so the listing looks established
+- [x] Hide your home address and list a service area
+- [ ] Leave the location empty until you rent a shop
+- [ ] List a nearby landmark that customers will recognize
+> Why: The lesson says a business that goes to the customer can hide the home address and list the cities, counties or ZIP codes it travels to.
+
+3. Marcus wants more Google reviews for Fresh Line Barbershop. Which approach matches the lesson?
+- [x] Text one happy customer by name right after a good job
+- [ ] Send the review link to his whole customer list at once
+- [ ] Offer a discount on the next cut for each review
+- [ ] Wait for regulars to leave reviews on their own time
+> Why: The lesson's review ask is personal, short and sent right after a good job. Mass messages read as spam, and discounts or gifts for reviews are never allowed.

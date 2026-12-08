@@ -98,3 +98,26 @@ Finished result: two full weeks on your calendar, color-coded, with reminders, a
 ## What you walk away with
 
 A working calendar that holds your appointments, your admin time, and your personal commitments in one place, with reminders, colors, and invites doing the remembering for you.
+
+## Quiz
+
+1. A customer asks Sharon for Friday at 10, but her repeating invoices block runs Friday from 9 to 11. What does the lesson say to do?
+- [ ] Take the job and do the invoices that night
+- [x] Say she is booked then and offer 1 o'clock
+- [ ] Take the job and move invoices to next Friday
+- [ ] Ask the customer to check back on Friday morning
+> Why: The lesson treats an admin block as a real appointment. Its own example answer is "I'm booked then, how is 1 o'clock?"
+
+2. Looking two weeks ahead, your calendar shows yellow and blue blocks and almost no green. What is that your cue to do?
+- [x] Send quotes and follow up on open ones now
+- [ ] Add more admin blocks to fill the open time
+- [ ] Move personal events into the empty slots
+- [ ] Switch to a different set of colors
+> Why: Green is paid customer work in the lesson's color set. A thin patch of green a week or two ahead is the cue to send quotes and follow up on open ones.
+
+3. Sharon is entering a Wednesday signing. Where does the street address go so one tap starts directions?
+- [ ] In the event title, after the customer's name
+- [ ] In the description, beside the gate code
+- [ ] In the guests area, with the customer's email
+- [x] In the location field, with unit number and town
+> Why: An address in the location field can be tapped on the phone to open directions. In the title or the notes it cannot, so you retype it at every stop.

@@ -114,3 +114,26 @@ You are done when you have a saved three-slide deck that you reopened and ran in
 ## What you walk away with
 
 A saved three-slide deck built from layouts, and a routine for every deck after it: build, reorder, check at full screen, save.
+
+## Quiz
+
+1. You are running the Bright Beginnings deck at the open house and spot a typo on the hours slide. What do you do?
+- [ ] Click the word on the full-screen slide and retype it
+- [ ] Press the left arrow key to bring the ribbon back
+- [ ] Press the spacebar and fix it when the show ends
+- [x] Press Esc, fix it in editing, and start the show again
+> Why: You cannot type or fix anything while presenting. Esc returns you to editing, where you make the change and restart the show.
+
+2. You want the daily schedule slide to come before the hours slide. What is the quickest way?
+- [ ] Delete the schedule slide and retype it higher up
+- [x] Drag its thumbnail above the hours slide in the thumbnail pane
+- [ ] Copy the text from one slide into the other
+- [ ] Change the layout of both slides on the Home tab
+> Why: Slides are reordered by dragging them up or down in the thumbnail pane on the left and dropping them in the new spot.
+
+3. You need a short label under a photo, in a spot no placeholder reaches. What do you use?
+- [x] A text box from the Insert tab, drawn where the label goes
+- [ ] The notes pane below the slide
+- [ ] The title placeholder, with the label added after the title
+- [ ] A new slide with the Title Only layout
+> Why: A text box is for words a placeholder does not reach, such as a label under a photo. The lesson says to use them sparingly and type in placeholders the rest of the time.

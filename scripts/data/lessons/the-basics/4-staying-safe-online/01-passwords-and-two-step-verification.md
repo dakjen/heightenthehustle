@@ -101,3 +101,26 @@ All practice uses the demonstration account for this course and made-up informat
 ## What you walk away with
 
 A method for building strong passphrases, a clear order for adding a second lock to each account, and a checklist for securing your own accounts, completed without sharing a password in class.
+
+## Quiz
+
+1. A caller says he is from your bank and asks you to read back the code that was texted to your phone. What do you do?
+- [ ] Read it once he confirms your account details
+- [ ] Ask him to send a new code and read that one
+- [x] Hang up and do not share the code
+- [ ] Read it, then change your password afterward
+> Why: A real company will never call, text or email to ask for your code. The lesson says anyone who asks you to read one out is running a scam.
+
+2. You are turning on two-step verification across your business accounts this week. Which order does the lesson give?
+- [x] Email, then bank and payment apps, then social media
+- [ ] Social media, then email, then bank and payment apps
+- [ ] Bank and payment apps, then social media, then email
+- [ ] Bank and payment apps, then email, then social media
+> Why: The lesson says to work in order of what a thief could do with each account. Email comes first because it can reset almost everything else.
+
+3. You turned on two-step verification for your business email and it gave you recovery codes. Where do you keep them?
+- [ ] In a photo on the phone they are meant to replace
+- [ ] In an email to yourself so you can search for them
+- [ ] In your phone's notes app next to your passwords
+- [x] Printed and locked up, or in your password manager
+> Why: Recovery codes are spare keys for when your phone is lost or broken. The lesson says not to keep them only on that phone or email them to yourself.

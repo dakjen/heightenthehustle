@@ -91,3 +91,26 @@ When the fix sequence does not settle it, give support these four facts:
 ## What you walk away with
 
 A way to sort any device problem in under a minute, a fix sequence that settles most software trouble without outside help, a device fact card, and a four-fact problem report that gets you the right fix in one call.
+
+## Quiz
+
+1. Your invoicing app keeps closing, but everything else on the laptop runs fine. What do you do first?
+- [ ] Hold the power button until the laptop goes dark
+- [x] Close the app completely and open it again
+- [ ] Book the laptop in at a repair shop
+- [ ] Update the laptop's operating system
+> Why: The problem follows one app, so you work on that app. The fix sequence starts with closing the app completely and opening it again.
+
+2. Your bank's app will not open and a deposit has to go in today. What gets it done and gives support the most useful detail?
+- [ ] Hold the power button until the phone goes dark, then try the app again
+- [ ] Tell support the internet is down and wait for a callback
+- [ ] Take the phone to a repair shop and name the part
+- [x] Finish it on the bank's website, then tell support the app fails
+> Why: The app and the website reach the same account but are separate software. Finishing on the website gets the deposit in, and "the app fails, the website works" tells support where to look.
+
+3. An error message appears while you are sending a quote. What do you do before you tap OK?
+- [x] Photograph or write down the exact words of the message
+- [ ] Restart the device from the power menu
+- [ ] Call support right away and say the device stopped working
+- [ ] Check for an update to the operating system
+> Why: The exact wording is the best clue anyone has, and it disappears when you tap OK. It is also the fourth fact in the problem report.

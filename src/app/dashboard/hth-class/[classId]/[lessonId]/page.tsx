@@ -7,7 +7,8 @@ import Markdown from "@/app/components/Markdown";
 import AttachmentList from "../../AttachmentList";
 import AssignmentCard from "../../AssignmentCard";
 import { getMyAssignments } from "../../assignment-actions";
-import { getLessonForMember } from "../../course-actions";
+import { getLessonForMember, getQuizForMember } from "../../course-actions";
+import QuizCard from "../../QuizCard";
 import { ProgressBar, formatDuration, percent } from "../../course-ui";
 import LessonClient from "./LessonClient";
 
@@ -23,7 +24,7 @@ export default async function LessonPage({ params }: { params: Promise<{ classId
 
   const view = await getLessonForMember(classId, lessonId);
   if (!view) notFound();
-  const homework = await getMyAssignments(classId, lessonId);
+  const [homework, quiz] = await Promise.all([getMyAssignments(classId, lessonId), getQuizForMember(lessonId)]);
 
   const { lesson, course, prev, next, completed, index, total, attachments } = view;
   const pct = percent(index + 1, total);
@@ -100,8 +101,11 @@ export default async function LessonPage({ params }: { params: Promise<{ classId
         </section>
       )}
 
+      {quiz && <QuizCard key={`${lesson.id}-${quiz.result?.passed ? "p" : "n"}`} lessonId={lesson.id} quiz={quiz} />}
+
       <LessonClient
         lessonId={lesson.id}
+        needsQuiz={Boolean(quiz) && !quiz?.result?.passed}
         completed={completed}
         courseHref={courseHref}
         prev={prev ? { href: `${courseHref}/${prev.id}`, title: prev.title } : null}

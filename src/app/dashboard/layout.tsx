@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { partnersContactedBy } from "@/lib/partners";
 import { getSession } from "@/app/login/actions";
 import SidebarUserMenu from "@/app/components/SidebarUserMenu";
 import { eq } from "drizzle-orm";
@@ -23,6 +24,8 @@ export default async function DashboardLayout({
   }
 
   const businesses = await getAllUserBusinesses(session.user.id); // Fetch businesses
+  // A partner's own login gets a page listing the members referred to them.
+  const isPartnerContact = (await partnersContactedBy(session.user.id)).length > 0;
   const unreadMessages = await getUnreadCount();
   const isAdmin = session.user.role === 'admin';
   const isExternal = session.user.role === 'external';
@@ -45,7 +48,9 @@ export default async function DashboardLayout({
     ...(isExternal ? [{ href: "/dashboard/support", label: "Get Support" }] : []),
     ...(isExternal ? [{ href: "/dashboard/documents", label: "My Documents" }] : []),
     ...(isExternal ? [{ href: "/dashboard/hth-class", label: "HTH Class" }] : []),
+    ...(isExternal ? [{ href: "/dashboard/pitch-competition", label: "Pitch Competition" }] : []),
     ...(isExternal ? [{ href: "/dashboard/intake-form", label: "Intake" }] : []),
+    ...(isPartnerContact ? [{ href: "/dashboard/partner-referrals", label: "Your Referrals" }] : []),
   ];
 
   // Staff navigation, grouped so "Admin Tools" doesn't become a junk drawer.
@@ -63,6 +68,7 @@ export default async function DashboardLayout({
         ...(isAdminArea ? [{ href: "/dashboard/admin/support", label: "Support Requests" }] : []),
         ...(isAdminArea ? [{ href: "/dashboard/admin/documents", label: "Member Documents" }] : []),
         ...(isAdminArea ? [{ href: "/dashboard/admin/resources", label: "Manage Resources" }] : []),
+        ...(isAdminArea ? [{ href: "/dashboard/admin/partners", label: "Partners & Referrals" }] : []),
       ],
     },
     {

@@ -119,3 +119,26 @@ You finish with a short chart of accounts in your own words, a priced list of wh
 ## What you walk away with
 
 A chart of accounts with 10 to 15 expense categories that fit your business, a priced products and services list, and a separate income account for each line of business.
+
+## Quiz
+
+1. Dee is thinking of splitting Food and Ingredients into Produce, Meat, Dairy and Spices. What does the lesson's test say?
+- [ ] Split it, because more lines make sharper reports
+- [ ] Split it now and fold it back at tax time
+- [x] Keep one category, since she would never act on a Spices line
+- [ ] Move it all into Supplies to shorten the list
+> Why: The test is whether a report line answers a question you would act on. Dee would reprice or change suppliers over Food and Ingredients, but never over Spices.
+
+2. Dee wants to see catering income and meal-prep income separately without paying for a higher plan. How does she set that up?
+- [x] One income account per line, with each service pointed at it
+- [ ] Turn on Classes and tag each transaction by line
+- [ ] Open a second QuickBooks account for meal prep
+- [ ] Put the line of business in each invoice description
+> Why: On her plan the lesson uses a separate income account per line. Classes needs a higher-tier plan and is not required to see which part is working.
+
+3. One of your expense categories has sat empty for three months. What do you do with it?
+- [ ] Keep it in case a charge turns up later
+- [x] Remove it or fold it into another category
+- [ ] Rename it "Other" and use it as a catch-all
+- [ ] Split a busy category in two to fill it
+> Why: The lesson says a category that sits empty for three months should be removed or folded into another. Real transactions tell you what the list needs.

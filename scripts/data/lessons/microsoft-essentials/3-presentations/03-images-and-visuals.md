@@ -119,3 +119,26 @@ You are done when you have a saved two-slide deck with one undistorted photo you
 ## What you walk away with
 
 Slides that show your work and your numbers with sharp, undistorted photos and charts, built only from images you are allowed to use.
+
+## Quiz
+
+1. A photo of your work is crowding the slide title and needs to be smaller. How do you resize it so it keeps its shape?
+- [ ] Drag the handle on the right side inward
+- [x] Drag a corner handle inward
+- [ ] Drag the top handle down, then a side handle in
+- [ ] Drag the bottom handle up toward the title
+> Why: A corner handle changes the width and height together, so the picture keeps its shape. Side, top, and bottom handles change only one direction and stretch it.
+
+2. A caterer finds a sharp plated-meal photo in a search result, taken by someone else. What does the lesson say to put on the slide?
+- [ ] That photo, with the website named under it
+- [ ] That photo, cropped so it looks different
+- [ ] That photo, since it was posted publicly
+- [x] Her own photo, or one licensed for business use
+> Why: Finding a picture online does not mean you are allowed to use it, and it can lead to a demand for payment. Safe choices include photos you took and stock photos with a license that allows business use.
+
+3. You paste your expense chart onto a slide, and booth rent is the tallest bar. Which slide title follows the lesson's advice?
+- [ ] `Expense Chart`
+- [ ] `Our Numbers at a Glance`
+- [x] `Rent Is Our Largest Cost`
+- [ ] `Monthly Spending by Category`
+> Why: The lesson says to give the chart slide a title that states the point, such as `Rent Is Our Largest Cost`. It tells people what to notice.

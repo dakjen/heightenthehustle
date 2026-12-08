@@ -1,0 +1,22 @@
+# Heighten The Hustle Member Portal
+
+> The member portal for Heighten The Hustle, a Project Community Capital program for small business owners. Members take classes, find funding and resources, keep their business information on file and message the program team.
+
+## What it is
+- Heighten The Hustle pairs a business curriculum with funding opportunities, practical tools and a team members can reach.
+- The portal is for approved members only. Anyone can request an account. A person on the Heighten The Hustle team reviews every request, and the member can sign in after approval. An email is sent when the account is approved.
+
+## What members get in the portal
+- Classes: the Heighten The Hustle curriculum online, with lessons, videos and homework.
+- Funding and resources: grants, capital opportunities and tools gathered by the team.
+- Business profile: details of each business the member runs.
+- Messages and support: a direct line to the program team.
+- Documents: a place to keep paperwork needed for applications.
+- Pitch competition: sign-up for HTH pitch events.
+
+## Pages
+- [Home](https://portal.heightenthehustle.net/): what the program and portal are, and how to join
+- [Request an account](https://portal.heightenthehustle.net/create-account)
+- [Member login](https://portal.heightenthehustle.net/login)
+- [Privacy](https://portal.heightenthehustle.net/privacy)
+- [Terms](https://portal.heightenthehustle.net/terms)

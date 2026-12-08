@@ -100,3 +100,26 @@ Wi-Fi in coffee shops, airports and hotels is open to the public, and you cannot
 ## What you walk away with
 
 A device security checklist filled in for your own device, covering updates, screen lock, apps, backups, and working habits for shared devices and public networks.
+
+## Quiz
+
+1. A pop-up on a website says your device is infected and tells you to click to update. What do you do?
+- [x] Close the tab and update only through Settings or the official store
+- [ ] Click it, then run the update it offers
+- [ ] Click it only if it names your device correctly
+- [ ] Leave the tab open and deal with it after work
+> Why: Real updates come from your device's settings or its app store. The lesson calls that pop-up fraud and says to close the browser tab.
+
+2. You switched on cloud backup for the phone that holds your client contacts. How do you confirm the backup works?
+- [ ] Check that the backup switch is still turned on
+- [ ] Look at how much cloud storage is being used
+- [x] Open a backed-up file from a different device
+- [ ] Run a second backup right after the first one
+> Why: The lesson says to test a backup once by opening a backed-up file from a different device. A backup you have never tested is only a hope.
+
+3. You need to check your bank account on your laptop while at a coffee shop. What does the lesson recommend?
+- [ ] Join the shop's Wi-Fi and use a private browser window
+- [ ] Join whichever open network has the strongest signal
+- [ ] Join the shop's Wi-Fi and sign out when you finish
+- [x] Use your phone's cellular data or its hotspot
+> Why: The lesson says to save banking for a network you trust. When you need a safer connection on the go, use your phone's cellular data or hotspot.

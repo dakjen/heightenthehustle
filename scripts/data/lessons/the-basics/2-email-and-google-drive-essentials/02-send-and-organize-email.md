@@ -112,3 +112,26 @@ When you finish, you have a labeled inbox with a short starred to-do list, one w
 ## What you walk away with
 
 A way to write emails that get answered, and an inbox system of archive, stars, labels, and filters that shows you only what still needs your attention.
+
+## Quiz
+
+1. You are emailing invoice 004 for March catering, due April 15. Which subject line follows the lesson?
+- [ ] Invoice attached, please see below and let me know
+- [ ] Following up on the catering we did for you
+- [ ] Hi, a quick question about your March payment
+- [x] Invoice 004 for March catering, due April 15
+> Why: A strong subject line names the thing and often the date or the action. This one is the lesson's own example, and it comes right up in a search months later.
+
+2. You answered a customer's email and need nothing more from it, though you may want it for taxes. What do you do with it?
+- [ ] Delete it to keep the inbox short
+- [ ] Star it so it shows under Starred
+- [x] Archive it, which keeps it searchable
+- [ ] Leave it in the inbox where you can see it
+> Why: Archive removes a message from the inbox without deleting it, and you can pull it up with search or under All Mail. Stars are for mail that still needs action, and a deleted record is gone when you need it.
+
+3. You set a filter for your payment app's receipts, which you do not need to see as they arrive. Which boxes do you check?
+- [x] Apply the Receipts label, and skip the inbox
+- [ ] Apply the Receipts label, and keep them in the inbox
+- [ ] Skip the inbox, with no label applied
+- [ ] Apply the Clients label, and skip the inbox
+> Why: The filter steps say to check the box to apply a label such as Receipts. For mail you do not need to see as it arrives, you also check the box to skip the inbox.

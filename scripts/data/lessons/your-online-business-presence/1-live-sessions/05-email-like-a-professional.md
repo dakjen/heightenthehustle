@@ -126,3 +126,26 @@ Finished result: a professional address, a working signature, and three ready-to
 ## What you walk away with
 
 A business email address, a clean signature, four rules for clear writing, and saved templates for the unhappy customer, the quote, and the polite no.
+
+## Quiz
+
+1. Tanya needs the final headcount from Mr. Ellis before she orders food. Which subject line follows the lesson's rules?
+- [ ] Hey
+- [ ] Quick question about the event
+- [ ] Following up from Tanya's Table Catering
+- [x] Need final headcount by Friday for March 14 lunch
+> Why: Rule one is to put the point in the subject line. The lesson's strong example states the ask, the deadline and the event date, so it can be answered from a phone.
+
+2. On the day of the lunch, the client asks Tanya's crew to stay and serve the meal at no charge. Which part of her quote settles it?
+- [ ] The line saying the quote is good for 14 days
+- [ ] The line about the 50 percent deposit
+- [x] The "Not included" list naming staff to serve
+- [ ] The line asking the client to reply "approved"
+> Why: The lesson says "Not included" stops the day-of request for free serving staff. Anything added after the deposit is priced separately and confirmed by email.
+
+3. A customer emails, upset that her order arrived 40 minutes late. What does the lesson say to send?
+- [ ] A point-by-point account of the traffic that day
+- [x] A short reply that acknowledges, owns it and offers the fix
+- [ ] A reminder that delivery times are always estimates
+- [ ] Nothing in writing, only a phone call next week
+> Why: The unhappy-customer reply has three moves: acknowledge, own it, offer the fix. The lesson says never argue in writing, because the thread can be forwarded or posted.

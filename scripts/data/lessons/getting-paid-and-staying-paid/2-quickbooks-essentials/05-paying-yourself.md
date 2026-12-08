@@ -105,3 +105,26 @@ You finish with past draws recorded correctly, a fixed draw amount, and a pay sc
 ## What you walk away with
 
 Draws recorded the right way in QuickBooks, and a steady amount you pay yourself on a set schedule.
+
+## Quiz
+
+1. Tasha's month shows $3,800 income and $1,450 expenses, and she took two $600 draws. What profit is she taxed on?
+- [ ] $1,150, what stayed in the business
+- [ ] $1,200, the amount she drew
+- [ ] $3,800, everything customers paid
+- [x] $2,350, income minus expenses
+> Why: A draw is not an expense, so it does not change profit. Tasha owes tax on $2,350 whether she draws $1,200, all of it, or nothing.
+
+2. Your transfer to your personal account shows up in the banking area of QuickBooks. How do you categorize it?
+- [ ] To Wages, since it is your pay
+- [x] To the Owner's Draw equity account
+- [ ] To Contract Labor, like any other worker
+- [ ] To a new expense category called Owner Pay
+> Why: The lesson says draws go to the draw account and never to Contract Labor, Wages or any other expense. Draws reduce equity, not profit.
+
+3. You have run a Profit and Loss report for the last three months to set your draw. Which month do you base the amount on?
+- [ ] The best month, to reward the work
+- [ ] The most recent month, since it is current
+- [x] The lowest-profit month, after the tax set-aside
+- [ ] The middle month, as a fair average
+> Why: The lesson says to pick an amount the business could afford even in its lowest month, after the tax set-aside. Pay set from the best month forces a cut later.

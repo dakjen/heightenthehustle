@@ -109,3 +109,26 @@ You are done when every answer matches the ones above and the file is saved.
 ## What you walk away with
 
 You can write and verify formulas for totals, averages, what is left over, and price times quantity, so your numbers recalculate on their own and you can stand behind them.
+
+## Quiz
+
+1. A Tasha's Catering customer changes an order from 12 trays to 15 at $45 each. The order total is `=B9*B10`. What do you do?
+- [x] Change B9 to 15 and let the total update to 675
+- [ ] Retype the formula as `=15*45` in the total cell
+- [ ] Type 675 over the formula in the total cell
+- [ ] Add a second order row for the 3 extra trays
+> Why: The formula points at cells, so changing the tray count in B9 updates the total on its own. A formula built from typed numbers stays frozen.
+
+2. Your SUM of four weeks of sales, each about $1,000, comes back as 46,000. What do you do with that number?
+- [ ] Accept it, since a formula does the math correctly
+- [ ] Format the cell as Currency to correct it
+- [x] Treat it as wrong and check the range the formula uses
+- [ ] Divide it by ten and type the result over it
+> Why: Four weeks of about $1,000 should total around $4,000, so 46,000 means something is wrong. Double-clicking the formula cell shows which cells it is using.
+
+3. One week's sales figure sits on the left side of its cell, and the SUM total looks short. What is the fix?
+- [ ] Widen the column so the whole figure shows
+- [ ] Add that figure to the end of the SUM formula by hand
+- [ ] Format the cell as Currency so SUM picks it up
+- [x] Retype it as a plain number, since SUM skips text
+> Why: A number on the left side of its cell may have been typed as text, and SUM skips text. Retyping it as a plain number puts it back in the total.

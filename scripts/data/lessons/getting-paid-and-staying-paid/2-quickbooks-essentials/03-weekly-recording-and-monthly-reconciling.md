@@ -119,3 +119,26 @@ You finish with an empty review list, one reconciled month with a $0.00 differen
 ## What you walk away with
 
 A weekly routine that keeps your books current, a monthly routine that proves they are right, and reports you can trust.
+
+## Quiz
+
+1. Dee has checked off every transaction and the reconcile screen shows a difference of $62.00. What does she do next?
+- [ ] Enter a $62 adjustment so the month balances
+- [x] Look for a $62 item, such as a duplicate entry
+- [ ] Finish now and correct it in next month's reconcile
+- [ ] Change the ending balance to match QuickBooks
+> Why: The lesson says to look first for a transaction that matches the difference exactly. Dee found a $62 purchase recorded twice and deleted the hand-typed copy.
+
+2. You buy a $280 stand mixer for the business. What do you do with the receipt?
+- [ ] Keep it in the glove box until tax time
+- [ ] Type the purchase into QuickBooks that evening
+- [ ] Hold it until the monthly reconcile, then file it
+- [x] Photograph it in the mobile app and attach it to the transaction
+> Why: The bank line shows only the store and the amount. A receipt photo attached to the transaction is the proof of what the purchase was.
+
+3. You paid a supplier from the business account today and want it in the books. What does the lesson say to do?
+- [ ] Type it in now so it is not forgotten
+- [ ] Type it in now and delete the bank copy later
+- [x] Let the bank import bring it in, then label it
+- [ ] Record it during the monthly reconcile
+> Why: Typing in a transaction the bank will also import counts the expense twice and makes profit read low. That is how Dee's $62 duplicate happened.

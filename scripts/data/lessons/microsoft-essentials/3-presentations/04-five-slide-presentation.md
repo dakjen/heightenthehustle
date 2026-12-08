@@ -106,3 +106,26 @@ You are done when you have a saved five-slide deck that passes all six consisten
 ## What you walk away with
 
 An editable five-slide introduction to your business, with a consistent look, that you can update and adapt for each audience.
+
+## Quiz
+
+1. Titles jump around as you click through your deck because boxes were dragged to different spots. What is the fix?
+- [x] Select each slide and click Reset on the Home tab
+- [ ] Drag each title back until it looks about right
+- [ ] Pick a different theme on the Design tab
+- [ ] Replace each title with a text box in the same spot
+> Why: Reset snaps the placeholders back to the layout's position and formatting, so the titles sit in the same place on every slide.
+
+2. You are starting the `Sharp-Lines-Intro` deck. When do you choose the theme on the Design tab?
+- [ ] After all five slides are built, as a finishing step
+- [ ] After the photo is in, so the colors can match it
+- [ ] Halfway through, once the text slides are done
+- [x] Right after saving, before any content goes in
+> Why: Choosing one plain theme before adding content means every slide starts with the same fonts and colors. Changing it halfway reflows text and every finished slide needs rechecking.
+
+3. The Sharp Lines closing slide has the address, phone number, and hours. What else belongs on it?
+- [ ] A second photo of the shop
+- [ ] The list of services again
+- [x] One clear next step, such as booking a first cut this week
+- [ ] The year the shop opened and who owns it
+> Why: The closing slide's job is how to reach you and what you want people to do next. The sample ends with `Book your first cut this week`.

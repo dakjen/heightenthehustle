@@ -100,7 +100,7 @@ function ResourceCard({ r }: { r: Resource }) {
   );
 }
 
-export default function ResourcesClient({ resources }: { resources: Resource[] }) {
+export default function ResourcesClient({ resources, children }: { resources: Resource[]; /** Shown under the page heading, above the resource list. */ children?: React.ReactNode }) {
   const [tab, setTab] = useState<Tab>("All");
   const [query, setQuery] = useState("");
 
@@ -138,6 +138,8 @@ export default function ResourcesClient({ resources }: { resources: Resource[] }
           Funding to apply for, tools worth knowing about, and member discounts from our partners. Updated by the team as new opportunities come in.
         </p>
       </header>
+
+      {children}
 
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between hth-fade-up hth-fade-up-delay-1">
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Resource categories">

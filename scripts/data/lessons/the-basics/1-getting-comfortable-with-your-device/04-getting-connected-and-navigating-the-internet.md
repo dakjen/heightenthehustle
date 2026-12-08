@@ -90,3 +90,26 @@ Many offices post forms as PDF files. Click the link or the download button, usu
 ## What you walk away with
 
 You can get online and stay online, restore a dropped connection on your own before calling anyone, fall back on your phone's data when you have to, and reach the official sites your business depends on in one click.
+
+## Quiz
+
+1. The shop's Wi-Fi drops with a quote due. Wi-Fi is on, airplane mode is off, and you are on the right network. What is the next check?
+- [ ] Unplug the router for about thirty seconds, then plug it back in
+- [ ] Call your internet provider and report it
+- [x] Turn Wi-Fi off, wait a few seconds, turn it back on
+- [ ] Try a second device in the building
+> Why: The seven checks run in order from quickest to biggest. After confirming Wi-Fi, airplane mode, and the network, step three is turning Wi-Fi off and back on, and most problems end there or at the restart.
+
+2. A contractor searches for his license renewal. The top result is marked "Sponsored" and charges a fee to file. What does he do?
+- [x] Skip it and read the addresses below for one ending in .gov
+- [ ] Pay the fee, since the top result is the licensing office
+- [ ] Click it and look for the renewal form on that site
+- [ ] Bookmark it so the renewal is one click away the next time it comes due
+> Why: Top results are often ads and not always the official site. Government offices generally use addresses ending in .gov, and a fee for something the office handles directly is a signal to check the address again.
+
+3. You want to move money in your business bank account, and the only Wi-Fi available is the open network at a market. What does the lesson say?
+- [ ] Join the open network and sign out of the bank right after
+- [x] Hold the banking for a network you control
+- [ ] Join it, but reach the bank through your bookmark
+- [ ] Join it and type the bank password slowly
+> Why: You do not control open networks at coffee shops and markets. The lesson says to save banking, tax accounts, and anything with a password for a network you control.

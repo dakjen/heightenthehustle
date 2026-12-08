@@ -108,6 +108,14 @@ export default async function CoursePage({ params }: { params: Promise<{ classId
             </p>
           )}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            {finished && (
+              <Link
+                href={`/dashboard/hth-class/${course.id}/certificate`}
+                className="inline-flex items-center justify-center rounded-lg bg-[#910000] px-6 py-3 font-semibold text-white shadow-md transition-all hover:bg-[#7a0000] hover:shadow-lg"
+              >
+                Get your certificate
+              </Link>
+            )}
             {nextLesson && (
               <Link
                 href={`/dashboard/hth-class/${course.id}/${nextLesson.id}`}

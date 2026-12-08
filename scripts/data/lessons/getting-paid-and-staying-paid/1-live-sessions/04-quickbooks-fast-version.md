@@ -113,3 +113,26 @@ You finish with a live QuickBooks account connected to your bank, real transacti
 ## What you walk away with
 
 A live, connected QuickBooks account with your settings fixed, your services listed, your first transactions categorized, and one invoice sent.
+
+## Quiz
+
+1. You are categorizing imported transactions and hit a charge you cannot place. What do you do with it?
+- [ ] Accept the category QuickBooks suggests and move on
+- [ ] Put it in Supplies now and correct it later
+- [x] Leave it on the review list and look it up
+- [ ] Label it with your best guess so the list is clear
+> Why: The lesson says a wrong label is worse than a blank one. A blank one stays on the review list where you can see it.
+
+2. Your business and personal money still share one bank account, and you are about to connect a bank to QuickBooks. What comes first?
+- [x] Separate the money, then connect the business account only
+- [ ] Connect the shared account and sort out personal charges weekly
+- [ ] Connect the shared account and label personal charges as Supplies
+- [ ] Skip the bank connection and type transactions in by hand
+> Why: The lesson says to connect your business account only and to separate the money first. Otherwise you spend your time sorting grocery runs out of your books.
+
+3. A customer pays an invoice you sent from QuickBooks and the deposit shows up from your bank. What do you do with the deposit?
+- [ ] Categorize it as Sales and leave the invoice as it is
+- [ ] Add it as new income, then close the invoice next month
+- [ ] Leave it on the review list until the month ends
+- [x] Match it to the invoice so the income is counted once
+> Why: A matched deposit marks the invoice paid and counts the income once. Without the match the same money can show as an open invoice and a separate deposit.

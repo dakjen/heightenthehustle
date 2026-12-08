@@ -95,3 +95,26 @@ Finished result: two saved templates, a 30-second safety net, one email schedule
 ## What you walk away with
 
 Gmail set up to work for you: templates saved, undo-send at 30 seconds, and the habits of scheduling and snoozing in place.
+
+## Quiz
+
+1. Keisha finishes a quote email at 11:40 on a Sunday night. What does the lesson recommend?
+- [ ] Send it now so the customer sees fast service
+- [x] Schedule it to arrive Monday at 8:30
+- [ ] Leave it in drafts and send it sometime Monday
+- [ ] Send it now with a note about the late hour
+> Why: A late-night timestamp suggests you are behind and available at all hours. Schedule-send delivers Sunday-night work Monday at 8:30, at the top of the customer's inbox.
+
+2. A supplier's invoice is due on the 15th and you cannot act on it today. What do you do with the email?
+- [ ] Leave it at the top of the inbox as a reminder
+- [ ] Archive it and plan to search for it later
+- [ ] Mark it unread so it stands out from the rest
+- [x] Snooze it so it comes back on the 13th
+> Why: The lesson uses this exact case. Snooze removes the message and brings it back on the day you can act, so the inbox shows only what needs you now.
+
+3. You click Send and spot the wrong price a few seconds later. With the lesson's Undo Send setting in place, what can you do?
+- [x] Click Undo within 30 seconds and get the message back as a draft
+- [ ] Open the Scheduled folder and cancel the message there
+- [ ] Delete it from Sent before the customer opens it
+- [ ] Send the corrected template right behind the first one
+> Why: With the cancellation period set to 30 seconds, clicking Undo returns the message as a draft and nobody sees it. After 30 seconds it is gone for good.

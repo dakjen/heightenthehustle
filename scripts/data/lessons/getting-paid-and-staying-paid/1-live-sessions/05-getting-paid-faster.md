@@ -100,3 +100,26 @@ You finish with a working payment method, your payment details on your invoice, 
 ## What you walk away with
 
 At least one live way to accept money, a deposit rule and payment terms in writing, and three follow-up scripts saved as templates.
+
+## Quiz
+
+1. A customer can pay your $400 invoice by card today at a fee of roughly 3%, or mail a check you might see in 30 days. What does the lesson favor?
+- [ ] The check, so you keep the full $400
+- [x] The card, about $388 in hand today
+- [ ] The check, with a late fee added if it is slow
+- [ ] The card, but only once the invoice is past due
+> Why: The lesson runs these numbers and concludes a 3% fee beats a 30-day wait. You still have rent, supplies and your own bills during those 30 days.
+
+2. The caterer is booking a $1,200 event. What should she do before she shops for the food?
+- [ ] Send the full $1,200 invoice a week after the event
+- [ ] Buy the food and bill it separately from her fee
+- [x] Collect a $400 deposit, with $800 due after the event
+- [ ] Hold the date and agree on payment terms afterward
+> Why: A deposit covers early costs and confirms the customer is committed. If the customer goes quiet she is waiting on $800 and her food costs are covered.
+
+3. You sent the friendly nudge at 3 days past due. The invoice is now two weeks past due. What goes out today?
+- [x] The direct check-in asking what day to expect payment
+- [ ] The final notice saying no further work will be scheduled
+- [ ] The friendly nudge again, with another copy attached
+- [ ] Nothing yet, since the next step is at 30 days
+> Why: The ladder is 3 days, 2 weeks, then 30 days. At two weeks the message is the direct check-in, which asks for a payment date.

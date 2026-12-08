@@ -97,3 +97,26 @@ Every scenario in this activity is fictional. Do not open your real banking app 
 ## What you walk away with
 
 A pre-payment check, a list of alerts to turn on, and your bank's fraud number ready before you need it.
+
+## Quiz
+
+1. The food truck owner's new catering customer sends too much through a payment app and asks for the extra back. What should she do?
+- [ ] Send the extra back right away as a separate payment
+- [ ] Send half back now and the rest after the event
+- [x] Refund only through the app's own refund feature
+- [ ] Send it back once the customer shows a receipt
+> Why: In the overpayment play, the original payment later reverses. The lesson says not to refund outside the app's own refund feature and to wait until funds are settled.
+
+2. A buyer shows you a screenshot of a "sent" payment and wants to take the goods. What do you do?
+- [x] Check your own account balance before handing anything over
+- [ ] Ask the buyer to forward the screenshot to you
+- [ ] Hand them over, since the screenshot shows your name
+- [ ] Ask the buyer to show the screenshot a second time
+> Why: A picture proves nothing. The lesson says to check your own account before goods leave your hands.
+
+3. A vendor invoice arrives with a different bank account than last time. What do you do before paying?
+- [ ] Pay it, since the amount matches what you agreed to
+- [ ] Email back at the address on the invoice to confirm
+- [ ] Pay it, since the vendor name and logo are right
+- [x] Call the vendor at a number you already have on file
+> Why: Changed payment details are one of the three points to check on every invoice. The lesson says to confirm by phone at a number you already had.

@@ -91,3 +91,26 @@ Finished result: four working apps, one scanned and filed PDF, three offline fil
 ## What you walk away with
 
 A phone that can scan, file, send, and navigate for your business from anywhere, and a clear boundary for when it stops.
+
+## Quiz
+
+1. Vernon buys furnace filters at Home Supply on March 14, 2026. What does he do with the receipt before leaving the parking lot?
+- [ ] Take a regular photo and sort the camera roll at tax time
+- [ ] Put it in the glove box and scan the stack each month
+- [x] Scan it in Drive, named date first, into that month's Receipts folder
+- [ ] Email a photo of it to his own business address
+> Why: The lesson says to scan each receipt before leaving the lot and name it with date, who and what, such as "2026-03-14 Home Supply furnace filters receipt." A regular photo gets lost in the camera roll.
+
+2. Tomorrow's job is in a basement with no signal. Which Drive files should be marked available offline?
+- [x] A few key ones, such as the price list and that job's contract
+- [ ] Every file in Drive, so nothing is ever out of reach
+- [ ] Only the invoices from that customer's past jobs
+- [ ] None, since scanned files already open without a signal
+> Why: Offline copies use storage space, so the lesson says to choose the few files you would be stuck without, including the price list and the contract for the job you are on that day.
+
+3. A customer emails at 9 at night and you want to write the answer while it is on your mind. What fits the lesson's boundary?
+- [ ] Send it now so she knows you are responsive
+- [x] Write it now and schedule it to arrive at 8:30 tomorrow
+- [ ] Reply by text so it stays out of email
+- [ ] Send it now and add your response hours below
+> Why: Being able to answer at 9pm is not an obligation to. The lesson says to use schedule-send so a reply written at night arrives at 8:30 the next morning.

@@ -88,3 +88,26 @@ Every file manager has a search box, usually marked with a magnifying glass. Typ
 ## What you walk away with
 
 An organized business folder with a naming rule you can reuse for every record. You can download, rename, move, and find a file in seconds, send the type that was requested, and you have decided which records belong on the device and which belong in the cloud.
+
+## Quiz
+
+1. A grant application says "upload a PDF" and rejects your business license. The file you sent ends in .jpg. What is the most likely reason?
+- [ ] The file name starts with a date
+- [x] It is an image, and the application wants a PDF
+- [ ] The file is kept in cloud storage
+- [ ] The file sits in a folder inside Documents, not in Downloads
+> Why: The extension shows the file type, and .jpg is an image. When an application says "upload a PDF" it means that exact type, and the wrong type is a common reason uploads fail.
+
+2. You download invoice 004 for a customer named Johnson, dated March 2026, and it arrives as "scan0043". Which name follows the lesson's rule?
+- [ ] Johnson Invoice 004 March 2026
+- [ ] Invoice 004 - Johnson - 03/2026
+- [ ] 03-2026 Johnson Invoice 004
+- [x] 2026-03 Invoice 004 - Johnson
+> Why: The rule is date, then what it is, then who it is for. Year first, then month, keeps files in time order, and slashes are among the symbols to avoid.
+
+3. A caterer has a year of receipts saved only on her phone. What does the lesson recommend so a lost phone does not take them with it?
+- [x] Keep them in cloud storage, or keep copies in both places
+- [ ] Move them out of Downloads into a Documents folder on the phone
+- [ ] Rename each receipt with date, what, and who
+- [ ] Save each receipt on the phone as a PDF
+> Why: A file kept only on the device is gone if the device is lost, stolen, or broken. Cloud files survive, so important records go in cloud storage or in both places.

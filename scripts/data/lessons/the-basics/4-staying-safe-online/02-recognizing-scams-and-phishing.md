@@ -90,3 +90,26 @@ All messages in this activity are simulated and use fictional names and business
 ## What you walk away with
 
 A working eye for the fraud attempts aimed at small businesses, and a routine to run every time before anyone in your business responds or clicks: stop, verify, report.
+
+## Quiz
+
+1. The cleaning company owner gets an email that appears to be from her supply vendor saying its bank details changed. How does she verify it?
+- [ ] Reply to the email and ask if the change is real
+- [x] Call the vendor at the number on her original contract
+- [ ] Call the phone number shown in the email
+- [ ] Check that the logo and tone match past emails
+> Why: Verify through a contact you sourced yourself, such as a past statement or the original contract. The number and reply button in the message lead back to the sender.
+
+2. You scan a QR code stuck on a parking meter. What do you check before you tap to open it?
+- [ ] Whether the sticker looks professionally printed
+- [ ] Whether other drivers are scanning the same code
+- [ ] Whether the page that opens shows the city's logo
+- [x] The address in the preview your phone shows
+> Why: Fraudsters stick their own codes over real ones. The lesson says to read the address preview before you tap and not open it if it looks wrong.
+
+3. A text says your bank noticed a strange charge and includes a link. What do you do?
+- [x] Leave the link alone and open the bank's app yourself
+- [ ] Tap the link but do not type your password
+- [ ] Reply to the text and ask which charge it means
+- [ ] Call the number in the text to confirm the charge
+> Why: Real companies do send texts, which is why these work. The lesson says to leave the link alone and go to the company's app or website on your own.

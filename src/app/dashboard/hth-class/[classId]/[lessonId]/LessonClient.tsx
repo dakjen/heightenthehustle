@@ -13,13 +13,15 @@ type NavTarget = { href: string; title: string } | null;
 interface LessonClientProps {
   lessonId: number;
   completed: boolean;
+  /** The lesson has a quiz the member hasn't passed yet: passing it is what completes the lesson. */
+  needsQuiz?: boolean;
   courseHref: string;
   prev: NavTarget;
   next: NavTarget;
 }
 
 /** Lesson footer: prev/next navigation and the mark-complete toggle. */
-export default function LessonClient({ lessonId, completed, courseHref, prev, next }: LessonClientProps) {
+export default function LessonClient({ lessonId, completed, needsQuiz, courseHref, prev, next }: LessonClientProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -51,6 +53,10 @@ export default function LessonClient({ lessonId, completed, courseHref, prev, ne
             {pending ? "Saving…" : "Mark incomplete"}
           </button>
         </div>
+      ) : needsQuiz ? (
+        <p className="rounded-xl border border-gray-200 bg-white px-5 py-4 text-gray-700">
+          Pass the quick quiz above to complete this lesson.
+        </p>
       ) : (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {next ? (

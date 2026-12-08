@@ -99,3 +99,26 @@ When you finish, you have a working, secured business email, and a test message 
 ## What you walk away with
 
 A dedicated business Gmail with a professional address, protected by 2-step verification and recovery info, with a signature that puts your name, business, and phone number on every email you send.
+
+## Quiz
+
+1. A barber wants the address "freshcuts" for his business Gmail, and it is taken. Which option fits the lesson's advice?
+- [ ] freshcuts88421
+- [ ] bigmikefreshcuts
+- [x] freshcutsbaltimore
+- [ ] fresh.cuts.barber.shop.llc.md
+> Why: When the name is taken, add a short, meaningful word such as your city, not numbers. Nicknames and long addresses that are likely to be mistyped are the ones to avoid.
+
+2. Someone guesses the password to your business Gmail, and 2-step verification is on. What keeps them out?
+- [x] They still need the code or prompt sent to your phone
+- [ ] Google asks them for your recovery email address
+- [ ] The signature shows the account belongs to your business
+- [ ] Gmail blocks any sign-in from a second device
+> Why: With 2-step verification, signing in takes your password and a second proof, usually a code or prompt on your phone. A stolen password alone cannot get in.
+
+3. You change your phone number in June. What does the lesson say to do about your Google recovery info?
+- [ ] Leave it until your once-a-year check comes around
+- [x] Update the recovery phone number that same day
+- [ ] Remove the phone and rely on the recovery email
+- [ ] Switch the recovery email to your business address
+> Why: Recovery info is how Google gets you back in when you are locked out. The lesson says to check it once a year and update it the same day you change your phone number.

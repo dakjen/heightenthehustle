@@ -101,3 +101,26 @@ You are done when your folder holds three files: the master letterhead, the edit
 ## What you walk away with
 
 A business letter on your own letterhead, saved as an editable Word file and a PDF, and a master copy you can reuse for every confirmation, quote, and follow-up after this one.
+
+## Quiz
+
+1. Golden Spoon Catering needs a confirmation letter for Grace Community Church. You open `Letterhead-Master`. What do you do before typing the letter?
+- [ ] Type the letter, then save so the master stays current
+- [ ] Change the fonts so this letter stands apart from the last one
+- [x] Use File > Save As right away with a new name for this letter
+- [ ] Save the master as a PDF so it cannot be changed
+> Why: Saving under a new name such as `Letter-Grace-Church-2026-04` before you type keeps the master clean for the next letter.
+
+2. You paste the menu from an email into the letter and the font suddenly changes. What is the fix?
+- [x] Undo, paste again, and choose Keep Text Only from the paste options
+- [ ] Select the pasted lines and pick a font that looks close
+- [ ] Change the rest of the letter to match the pasted font
+- [ ] Leave it, since the PDF will even out the fonts
+> Why: Keep Text Only makes the pasted words take on the template's font. The lesson says to undo first, then paste again and choose it.
+
+3. The Grace Community Church letter states a $900 total and a $300 deposit due April 4. Which file do you email to the church?
+- [ ] The Word file, so the church can update the headcount
+- [ ] The `Letterhead-Master` file with the details typed in
+- [ ] The Word file, with the PDF kept as your backup
+- [x] The PDF, with the Word file kept for your own edits
+> Why: A PDF looks the same on every device and is harder to change by accident, which matters when the letter states a price. The Word file stays with you for later edits.

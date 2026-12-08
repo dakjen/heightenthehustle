@@ -95,3 +95,26 @@ This is how a customer's address gets from an email into an invoice with no rety
 ## What you walk away with
 
 A faster way to produce the paperwork your business repeats every week: reuse the last version, select precisely, copy instead of retype, undo slips instantly, and carry information between apps. Keep the shortcut reference sheet in this lesson's downloads next to your device until the keys are automatic.
+
+## Quiz
+
+1. A childcare provider needs this month's parent letter, and only three lines differ from last month's. What is the fastest way to produce it?
+- [ ] Type the letter fresh so nothing old carries over
+- [ ] Retype last month's letter line by line into a blank document, then edit it
+- [x] Select all of last month's letter, copy, paste, and change three lines
+- [ ] Cut the three lines out of last month's letter and save
+> Why: The lesson's habit is reuse before you retype. Copying the old letter into a blank document and changing only what differs takes five minutes, not half an hour.
+
+2. You typed while a paragraph of a quote was selected, and the paragraph vanished. What brings it back?
+- [x] Press Undo, which is Ctrl + Z on Windows or Command + Z on Mac
+- [ ] Press Paste, which is Ctrl + V on Windows or Command + V on Mac
+- [ ] Close the quote without saving and open it again
+- [ ] Press Select all and retype the paragraph from memory
+> Why: Typing over a selection replaces it, and Undo reverses the last thing you did. The lesson says to press Undo and the text comes back.
+
+3. On a Windows laptop you press Ctrl, let go, then press C, and the address does not copy. What fixes it?
+- [ ] Use the Command key in place of Ctrl
+- [ ] Press the two keys faster, one after the other
+- [ ] Press Ctrl + A before pressing C on its own
+- [x] Hold Ctrl down while you tap C, then let go
+> Why: A shortcut is two keys pressed together. Hold the first key, tap the second, then let go of both.

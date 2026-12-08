@@ -116,3 +116,26 @@ You are done when you have a saved, formatted list of eight transactions in date
 ## What you walk away with
 
 A clean, readable expense record in date order that you can sort and filter by category whenever you have a question about your spending.
+
+## Quiz
+
+1. You want the Fresh Start Cleaning list in date order, oldest to newest. What do you select before clicking Sort on the Data tab?
+- [ ] The whole Date column, by clicking its letter
+- [ ] The Date and Amount columns together
+- [ ] The heading row, by clicking row number 1
+- [x] Any single cell inside the table
+> Why: Clicking one cell lets Excel select the whole table and move each row as a unit. Sorting one selected column puts amounts beside the wrong purchases.
+
+2. After you format the Amount column as Currency, one cell shows ##### where a number should be. What do you do?
+- [x] Double-click the column border at the top to widen the column
+- [ ] Retype the amount, since the number was lost
+- [ ] Delete the row and enter the purchase again
+- [ ] Switch the column back to the General format
+> Why: The pound signs mean the column is too narrow to show the number. The number is intact, and widening the column brings it back.
+
+3. The filter is showing only the three Supplies rows. How do you get the supplies total without writing a formula?
+- [ ] Sort by Amount and read the top row
+- [x] Drag down the visible amounts and read the sum on the status bar
+- [ ] Delete the other rows and add what is left
+- [ ] Clear the filter and add the amounts on a calculator
+> Why: With the filter on, the status bar along the bottom of the Excel window shows the sum of the cells you select. That is the category total, with no formula needed.
