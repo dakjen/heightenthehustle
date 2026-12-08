@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getAllUserBusinesses } from "./businesses/actions";
 import { getUnreadCount } from "./messages/actions";
+import { unreadNotificationCount } from "@/lib/notifications";
 // import AdminViewToggle from "./components/AdminViewToggle"; // New import
 // import { headers, cookies } from "next/headers"; // New import for searchParams and cookies
 
@@ -27,6 +28,7 @@ export default async function DashboardLayout({
   // A partner's own login gets a page listing the members referred to them.
   const isPartnerContact = (await partnersContactedBy(session.user.id)).length > 0;
   const unreadMessages = await getUnreadCount();
+  const unreadNotifications = await unreadNotificationCount(session.user);
   const isAdmin = session.user.role === 'admin';
   const isExternal = session.user.role === 'external';
   const canAccessAdminUsers = isAdmin || (session.user.role === 'internal' && session.user.canApproveRequests);
@@ -113,6 +115,23 @@ export default async function DashboardLayout({
 
       {/* Main content */}
       <main className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden flex flex-col text-gray-900 p-6 lg:p-10">
+        <div className="-mt-2 mb-2 flex shrink-0 justify-end lg:-mt-5">
+          <Link
+            href="/dashboard/notifications"
+            aria-label={unreadNotifications ? `Notifications, ${unreadNotifications} new` : "Notifications"}
+            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-[#2b2b2b] shadow-sm transition-colors hover:border-[#910000] hover:text-[#910000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#910000]"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            {unreadNotifications > 0 && (
+              <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-[#910000] px-1.5 text-center text-xs font-bold leading-5 text-white">
+                {unreadNotifications > 99 ? "99+" : unreadNotifications}
+              </span>
+            )}
+          </Link>
+        </div>
         {children}
       </main>
     </div>

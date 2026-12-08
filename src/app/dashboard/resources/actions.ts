@@ -125,7 +125,7 @@ async function announceIfNew(id: number): Promise<void> {
   ].filter(Boolean).join("<br/>");
   const html = notifyHtml(`New: ${esc(r.title)}`, `<p style="color:#910000;font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:0 0 8px">${esc(r.category)}</p>${r.description ? `<p>${esc(r.description)}</p>` : ""}${lines ? `<p>${lines}</p>` : ""}`, link);
   const text = `New in the HTH Resources Hub: ${r.title} (${r.category})\n\n${r.description ?? ""}\n${r.provider ? `From: ${r.provider}\n` : ""}${r.amount ? `Amount: ${r.amount}\n` : ""}${r.discountCode ? `Code: ${r.discountCode}\n` : ""}\n${link.href}`;
-  await notifyMembers(`New resource: ${r.title}`, text, html);
+  await notifyMembers(`New resource: ${r.title}`, text, html, { href: "/dashboard/resources" });
   await db.update(resources).set({ notifiedAt: new Date() }).where(eq(resources.id, id));
 }
 

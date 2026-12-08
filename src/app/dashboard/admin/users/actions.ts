@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyUser } from "@/lib/notifications";
 import { FormState } from "@/types/form-state";
 import { db } from "@/db";
 import { users, userRole } from "@/db/schema";
@@ -67,6 +68,7 @@ export async function approveUser(userId: number): Promise<FormState> {
       .set({ status: 'approved' })
       .where(eq(users.id, userId));
 
+    await notifyUser(userId, { title: "Welcome to the Heighten The Hustle portal", body: "Your account is approved. Start with the intake form so we know your business.", href: "/dashboard/intake-form" });
     // Welcome email pointing at the intake form. Email failure never fails the approval.
     const approved = await db.query.users.findFirst({
       where: eq(users.id, userId),

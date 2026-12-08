@@ -2,6 +2,7 @@ import { and, eq, or } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { sendEmail, appUrl } from "@/lib/email";
+import { notifyAllMembers, notifyTeam } from "@/lib/notifications";
 
 /** Minimal branded shell for notification emails. */
 export function notifyHtml(title: string, bodyHtml: string, link?: { href: string; label: string }): string {
@@ -21,8 +22,11 @@ export function esc(v: string | null | undefined): string {
   return (v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 }
 
-/** Admins plus team members who can approve requests. Never throws. */
+/** Admins plus team members who can approve requests. Never throws. Also lands on their Notifications page. */
 export async function notifyApprovers(subject: string, text: string, html: string): Promise<void> {
+  // The team link is the last URL in the plain-text email.
+  const path = text.match(/https?:\/\/[^\s/]+(\/dashboard\/\S*)\s*$/)?.[1] ?? null;
+  await notifyTeam({ title: subject, href: path });
   try {
     const approvers = await db.query.users.findMany({
       where: and(
@@ -38,7 +42,8 @@ export async function notifyApprovers(subject: string, text: string, html: strin
 }
 
 /** Every approved member who has not opted out of communications. Never throws. */
-export async function notifyMembers(subject: string, text: string, html: string): Promise<number> {
+export async function notifyMembers(subject: string, text: string, html: string, inPortal?: { href: string }): Promise<number> {
+  if (inPortal) await notifyAllMembers({ title: subject, href: inPortal.href });
   try {
     const members = await db.query.users.findMany({
       where: and(eq(users.role, "external"), eq(users.status, "approved"), eq(users.isOptedOut, false)),

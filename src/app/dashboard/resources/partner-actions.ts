@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyUser } from "@/lib/notifications";
 import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
@@ -141,6 +142,9 @@ export async function decideReferral(_prev: FormState, fd: FormData): Promise<Fo
 
     const { partner, user } = referral;
     await db.update(partnerReferrals).set({ status: "sent", sentAt: new Date(), teamNote: teamNote || null, updatedAt: new Date() }).where(eq(partnerReferrals.id, id));
+
+    await notifyUser(referral.userId, { title: `We've referred you to ${partner.name}`, body: "They'll reach out to you directly. If you don't hear from them, message our team.", href: "/dashboard/resources" });
+    await notifyUser([partner.contactUserId], { title: `New referral: ${referral.businessName}`, body: referral.message, href: "/dashboard/partner-referrals" });
 
     // Tell the partner. With a portal login they read the details there; without one, the email carries them.
     let partnerTold = "The partner has no contact email, so tell them yourself.";

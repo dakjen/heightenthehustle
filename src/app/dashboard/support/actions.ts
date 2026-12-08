@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyTeam } from "@/lib/notifications";
 import { db } from "@/db";
 import { supportRequests, supportCategoryEnum, supportUrgencyEnum, supportStatusEnum, users, businesses, type SupportRequest } from "@/db/schema";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -86,6 +87,7 @@ export async function createSupportRequest(prevState: FormState, formData: FormD
     });
 
     // Let the team know. Never fails the request if email is down.
+    await notifyTeam({ title: `${urgency === "high" ? "URGENT: " : ""}Support request: ${subject}`, body: `${user.name}, ${category}`, href: "/dashboard/admin/support" });
     try {
       const admins = await db.query.users.findMany({ where: eq(users.role, "admin"), columns: { email: true, name: true } });
       const link = `${appUrl()}/dashboard/admin/support`;

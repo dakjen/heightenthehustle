@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyUser } from "@/lib/notifications";
 import { db } from "@/db";
 import {
   classes, lessons, enrollments, lessonProgress, cohorts, cohortWaitlist, users, courseAttachments,
@@ -371,6 +372,7 @@ export async function enrollMembers(classId: number, userIds: number[], cohortId
       text: `Hi ${p.name},\n\nYou're enrolled in ${course.title}${cohort ? ` (${cohort.name}${start ? `, starting ${start}` : ""})` : ""}. Sign in to the portal to start the lessons.\n\n${link.href}`,
       html: notifyHtml("You're enrolled", `<p>Hi ${esc(p.name)},</p><p>You're enrolled in <strong>${esc(course.title)}</strong>${cohort ? ` as part of <strong>${esc(cohort.name)}</strong>${start ? `, starting ${esc(start)}` : ""}` : ""}. Sign in to start the lessons.</p>`, link),
     })));
+    await notifyUser(userIds, { title: `You're enrolled: ${course.title}`, body: cohort ? `${cohort.name}${start ? `, starting ${start}` : ""}` : null, href: "/dashboard/hth-class" });
 
     revalidateCourses();
     return { message: `Enrolled ${userIds.length} member${userIds.length === 1 ? "" : "s"} and sent them an email.`, error: "" };

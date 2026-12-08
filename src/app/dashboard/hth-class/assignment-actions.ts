@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyUser } from "@/lib/notifications";
 import { db } from "@/db";
 import {
   assignments, assignmentSubmissions, enrollments, lessons, classes, users,
@@ -113,6 +114,7 @@ export async function submitAssignment(prevState: FormState, formData: FormData)
 
     // Tell the teacher.
     const teacher = await db.query.users.findFirst({ where: eq(users.id, a.class.teacherId), columns: { email: true, name: true } });
+    await notifyUser(a.class.teacherId, { title: `${existing ? "Resubmission" : "New submission"}: ${a.title}`, body: `${me.name}, ${a.class.title}`, href: `/dashboard/admin/hth-class/${a.classId}?tab=submissions` });
     if (teacher) {
       const link = { href: `${appUrl()}/dashboard/admin/hth-class/${a.classId}?tab=submissions`, label: "Review submissions" };
       await sendEmail({
@@ -243,6 +245,7 @@ export async function gradeSubmission(submissionId: number, patch: { score?: num
       text: `Hi ${sub.user.name},\n\n${status === "returned" ? "Your teacher asked for a revision on" : "Your teacher reviewed"} "${sub.assignment.title}".\n${scoreLine}\n\n${patch.feedback ?? ""}\n\n${link.href}`,
       html: notifyHtml(status === "returned" ? "Please revise and resubmit" : "Your assignment was reviewed", `<p>Hi ${esc(sub.user.name)},</p><p><strong>${esc(sub.assignment.title)}</strong></p>${scoreLine ? `<p>${esc(scoreLine)}</p>` : ""}${patch.feedback ? `<blockquote>${esc(patch.feedback).replace(/\n/g, "<br/>")}</blockquote>` : ""}`, link),
     });
+    await notifyUser(sub.userId, { title: `${status === "returned" ? "Please revise" : "Feedback on"}: ${sub.assignment.title}`, body: [scoreLine, patch.feedback].filter(Boolean).join("\n") || null, href: `/dashboard/hth-class/${sub.assignment.classId}` });
     revalidate();
     return { message: "Saved and sent to the member.", error: "" };
   } catch (error) {

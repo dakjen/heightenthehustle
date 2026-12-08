@@ -805,3 +805,31 @@ export type Certificate = InferSelectModel<typeof certificates>;
 export type QuizResult = InferSelectModel<typeof quizResults>;
 export type Partner = InferSelectModel<typeof partners>;
 export type PartnerReferral = InferSelectModel<typeof partnerReferrals>;
+
+// --- Notifications ---
+/** A post from the team that shows on everyone's Notifications page. */
+export const announcements = pgTable('announcements', {
+  id: serial('id').primaryKey(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  linkUrl: text('link_url'),
+  audience: text('audience').notNull().default('everyone'), // everyone | members | team
+  authorId: integer('author_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Something that happened for one person, e.g. "You've been chosen to pitch". */
+export const notifications = pgTable('notifications', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  body: text('body'),
+  href: text('href'), // a path inside the portal
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** When each person last opened the Notifications page. Anything newer counts as unread. */
+export const notificationSeen = pgTable('notification_seen', {
+  userId: integer('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  seenAt: timestamp('seen_at', { withTimezone: true }).notNull().defaultNow(),
+});

@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyUser } from "@/lib/notifications";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { del } from "@vercel/blob";
 import { publicBlobToken } from "@/lib/blob-tokens";
@@ -210,6 +211,7 @@ export async function reviewApplications(_prev: FormState, fd: FormData): Promis
       const deckLine = settings?.deckDueAt ? `Your final pitch deck is due ${dateTime(settings.deckDueAt)}.` : "You will upload your final pitch deck in the portal before the competition.";
       for (const app of chosen) {
         if (app.chosenNotifiedAt) continue; // already told
+        await notifyUser(app.userId, { title: `You've been chosen to pitch: ${title}`, body: [when, deckLine].filter(Boolean).join("\n"), href: `/dashboard/pitch-competition/${eventId}` });
         const result = await sendEmail({
           to: { email: app.user.email, name: app.user.name },
           subject: `You've been chosen to pitch: ${title}`,
@@ -253,6 +255,7 @@ export async function sendSchedule(_prev: FormState, fd: FormData): Promise<Form
     const link = { href: `${appUrl()}/dashboard/pitch-competition/${eventId}`, label: "Open the competition page" };
     const when = [eventDate(event.startDate), settings.eventTime, settings.location].filter(Boolean).join(" · ");
     let sent = 0;
+    await notifyUser(chosen.map((app) => app.userId), { title: `Schedule: ${title}`, body: `${when}\n\n${settings.schedule}`, href: `/dashboard/pitch-competition/${eventId}` });
     for (const app of chosen) {
       const result = await sendEmail({
         to: { email: app.user.email, name: app.user.name },
