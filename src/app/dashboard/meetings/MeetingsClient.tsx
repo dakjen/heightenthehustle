@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Field, FormError, FormSuccess, SubmitButton, checkboxClass, inputClass } from "@/app/components/form";
 import type { CallView } from "@/lib/calls";
 import type { FormState } from "@/types/form-state";
-import { bookCall, cancelBooking, openCallTimes, removeCallTime } from "./actions";
+import { bookCall, cancelBooking, openCallTimes, removeCallTime, setCallWhere } from "./actions";
 
 const empty: FormState = { message: "" };
 const LENGTHS = [15, 20, 30, 45, 60, 90];
@@ -47,7 +47,11 @@ function BookButton({ slotId }: { slotId: number }) {
 /** A member's calls: booked ones and group calls first, then open times to pick from. */
 export function MemberCalls({ calls, showContext = true }: { calls: CallView[]; showContext?: boolean }) {
   const mine = calls.filter((c) => c.myBookingId || c.isGroup);
-  const open = calls.filter((c) => !c.myBookingId && !c.isGroup);
+  // One call per pitch competition, support request or class: once it's booked, the other times there are hidden.
+  const place = (c: CallView) => `${c.kind}:${c.refId}`;
+  const bookedPlaces = new Set(calls.filter((c) => c.myBookingId).map(place));
+  const open = calls.filter((c) => !c.myBookingId && !c.isGroup && !bookedPlaces.has(place(c)));
+  const openPlaces = [...new Map(open.map((c) => [place(c), c])).values()];
   const heading = (c: CallView) => (showContext && c.context ? `${c.kindLabel}: ${c.context}` : c.kindLabel);
   return (
     <div className="space-y-6">
@@ -60,20 +64,21 @@ export function MemberCalls({ calls, showContext = true }: { calls: CallView[]; 
               <p className="mt-1 text-gray-900">{c.when} ({c.durationMin} minutes){c.hostName ? `, with ${c.hostName}` : ""}</p>
               <p className="mt-1 text-sm text-gray-800">{c.where ? <Where where={c.where} /> : "We'll send the link or number before the call."}</p>
               {c.note && <p className="mt-2 whitespace-pre-wrap text-sm text-[#4b4b4b]">{c.note}</p>}
-              {c.myBookingId && <div className="mt-3 border-t border-gray-200 pt-2"><Confirm action={cancelBooking} name="bookingId" id={c.myBookingId} ask="I can't make it, cancel" yes="Yes, cancel my call" pendingText="Cancelling…" /></div>}
+              {c.myBookingId && <div className="mt-3 border-t border-gray-200 pt-2"><Confirm action={cancelBooking} name="bookingId" id={c.myBookingId} ask="Cancel or pick a different time" yes="Yes, cancel my call" pendingText="Cancelling…" /></div>}
             </li>
           ))}
         </ul>
       )}
-      {open.length > 0 && (
-        <div>
+      {openPlaces.map((p) => (
+        <div key={place(p)}>
+          {showContext && <h3 className="text-2xl leading-tight text-gray-900">{heading(p)}</h3>}
           <p className="mb-3 text-sm text-[#606060]">Open times. Pick one. They go to whoever books first.</p>
           <ul className="space-y-2">
-            {open.map((c) => (
+            {open.filter((c) => place(c) === place(p)).map((c) => (
               <li key={c.slotId} className="hth-card flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4">
                 <div>
                   <p className="font-semibold text-gray-900">{c.when} <span className="font-normal text-[#606060]">({c.durationMin} minutes)</span></p>
-                  <p className="text-sm text-[#4b4b4b]">{heading(c)}{c.hostName ? `, with ${c.hostName}` : ""}</p>
+                  {c.hostName && <p className="text-sm text-[#4b4b4b]">With {c.hostName}</p>}
                   {c.note && <p className="mt-1 whitespace-pre-wrap text-sm text-[#4b4b4b]">{c.note}</p>}
                 </div>
                 <BookButton slotId={c.slotId} />
@@ -81,7 +86,7 @@ export function MemberCalls({ calls, showContext = true }: { calls: CallView[]; 
             ))}
           </ul>
         </div>
-      )}
+      ))}
     </div>
   );
 }
@@ -92,15 +97,34 @@ export function OpenTimesForm({ contexts }: { contexts: { value: string; label: 
   const [state, action] = useActionState(openCallTimes, empty);
   const [context, setContext] = useState("");
   const [who, setWho] = useState("one");
+  // After a successful save the fields clear, so clear what we remember about them too.
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    if (!state.error) {
+      setContext("");
+      setWho("one");
+    }
+  }
   const e = state.fieldErrors ?? {};
   const support = context.startsWith("support:");
   const group = who === "group" && !support;
   const groups = [...new Set(contexts.map((c) => c.group))];
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form
+      action={action}
+      className="space-y-5"
+      noValidate
+      // The fields clear themselves after a successful save, so read the choices from the form itself.
+      onChange={(ev) => {
+        const fd = new FormData(ev.currentTarget);
+        setContext(String(fd.get("context") ?? ""));
+        setWho(String(fd.get("who") ?? "one"));
+      }}
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field name="context" label="What is the call for?" required error={e.context} className="sm:col-span-2" hint="Pitch competition: the people chosen to pitch can book. Support request: the member who asked. Class: everyone enrolled.">
-          <select id="context" name="context" required value={context} onChange={(ev) => setContext(ev.target.value)} className={inputClass} aria-invalid={e.context ? true : undefined}>
+          <select id="context" name="context" required defaultValue="" className={inputClass} aria-invalid={e.context ? true : undefined}>
             <option value="">Choose one…</option>
             {groups.map((g) => (
               <optgroup key={g} label={g}>
@@ -112,8 +136,8 @@ export function OpenTimesForm({ contexts }: { contexts: { value: string; label: 
         <fieldset className="sm:col-span-2">
           <legend className="mb-2 text-sm font-semibold text-gray-900">Who is on the call?</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-900">
-            <label className="flex items-center gap-2"><input type="radio" name="who" value="one" checked={!group} onChange={() => setWho("one")} /> One person at a time. They book a time.</label>
-            <label className={`flex items-center gap-2 ${support ? "opacity-50" : ""}`}><input type="radio" name="who" value="group" checked={group} disabled={support} onChange={() => setWho("group")} /> The whole group together. No booking.</label>
+            <label className="flex items-center gap-2"><input type="radio" name="who" value="one" defaultChecked /> One person at a time. They book a time.</label>
+            <label className={`flex items-center gap-2 ${support ? "opacity-50" : ""}`}><input type="radio" name="who" value="group" disabled={support} /> The whole group together. No booking.</label>
           </div>
         </fieldset>
         <Field name="date" label="Date" required error={e.date}>
@@ -150,6 +174,36 @@ export function OpenTimesForm({ contexts }: { contexts: { value: string; label: 
   );
 }
 
+/** Add the link or place later, or change it. Whoever is on the call is told. */
+function WhereEditor({ slotId, where }: { slotId: number; where: string | null }) {
+  const [state, action, pending] = useActionState(setCallWhere, empty);
+  const [editing, setEditing] = useState(false);
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    if (!state.error) setEditing(false);
+  }
+  if (!editing) {
+    return (
+      <p className="text-sm text-gray-800">
+        {where ? <span className="break-all">{where}</span> : <span className="text-amber-800">No link or place yet</span>}{" "}
+        <button type="button" onClick={() => setEditing(true)} className="py-1 font-semibold text-[#910000] underline">{where ? "Change" : "Add it"}</button>
+        {state.message && !state.error && <span role="status" className="ml-2 font-semibold text-green-800">{state.message}</span>}
+      </p>
+    );
+  }
+  return (
+    <form action={action} className="mt-1 flex flex-wrap items-center gap-2">
+      <input type="hidden" name="slotId" value={slotId} />
+      <label htmlFor={`where-${slotId}`} className="sr-only">Video link, phone number or address</label>
+      <input id={`where-${slotId}`} name="location" required maxLength={500} defaultValue={where ?? ""} placeholder="Video link, phone number or address" className={`${inputClass} max-w-md`} />
+      <button type="submit" disabled={pending} className="rounded-lg bg-[#910000] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7a0000] disabled:opacity-60">{pending ? "Saving…" : "Save and tell them"}</button>
+      <button type="button" onClick={() => setEditing(false)} className="py-1 text-sm text-[#606060] underline">Close</button>
+      {state.error && <span role="alert" className="text-sm text-[#910000]">{state.error}</span>}
+    </form>
+  );
+}
+
 export function TeamCalls({ calls }: { calls: CallView[] }) {
   if (calls.length === 0) return <p className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-[#606060]">No call times open. Add some below.</p>;
   const places = [...new Map(calls.map((c) => [`${c.kind}:${c.refId}`, c])).values()];
@@ -174,7 +228,7 @@ export function TeamCalls({ calls }: { calls: CallView[] }) {
                       : c.booked.length
                         ? c.booked.map((b) => <p key={b.email} className="text-sm text-gray-900"><span className="font-semibold text-green-800">Booked:</span> {b.name}{b.business ? `, ${b.business}` : ""} · <a href={`mailto:${b.email}`} className="underline">{b.email}</a></p>)
                         : <p className="text-sm text-[#606060]">Open, nobody yet</p>}
-                    {c.where ? <p className="text-sm text-gray-800"><Where where={c.where} /></p> : <p className="text-sm text-amber-800">No link or place yet</p>}
+                    <WhereEditor slotId={c.slotId} where={c.where} />
                     {c.note && <p className="whitespace-pre-wrap text-sm text-[#4b4b4b]">{c.note}</p>}
                   </div>
                   <Confirm action={removeCallTime} name="slotId" id={c.slotId} ask="Remove" yes={c.taken ? "Yes, cancel and email them" : "Yes, remove"} pendingText="Removing…" />

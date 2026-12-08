@@ -224,3 +224,38 @@ export async function removeCallTime(_prev: FormState, fd: FormData): Promise<Fo
     return { message: "", error: "Could not remove it." };
   }
 }
+
+/** The team adds or changes the link, number or address for a time. Whoever is on that call is told. */
+export async function setCallWhere(_prev: FormState, fd: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (!session?.user || !isStaff(session.user)) return { message: "", error: "Please sign in again." };
+  const id = idOf(fd, "slotId");
+  const location = text(fd, "location", 500);
+  if (!location) return { message: "", error: "Add a video link, phone number or address." };
+  try {
+    const [slot] = id ? await db.select().from(callSlots).where(eq(callSlots.id, id)) : [];
+    if (!slot || slot.cancelledAt) return { message: "", error: "Time not found." };
+    await db.update(callSlots).set({ location }).where(eq(callSlots.id, id));
+
+    const bookings = await db.select({ userId: callBookings.userId }).from(callBookings).where(and(eq(callBookings.slotId, id), isNull(callBookings.cancelledAt)));
+    const told = slot.isGroup ? await eligibleUserIds(slot.kind, slot.refId) : bookings.map((b) => b.userId);
+    const label = await labelFor(slot.kind, slot.refId);
+    const when = dateTime(slot.startsAt);
+    await notifyUser(told, { title: `Where to join your call: ${label}`, body: `${when}\nWhere: ${location}`, href: CALLS_PATH });
+    let emailed = 0;
+    for (const p of await people(told)) {
+      const result = await sendEmail({
+        to: { email: p.email, name: p.name },
+        subject: `Where to join your call: ${label}`,
+        text: `Hi ${p.name},\n\nHere is where to join your ${CALL_KIND_LABEL[slot.kind].toLowerCase()} on ${when}:\n\n${location}\n\n${appUrl()}${CALLS_PATH}\n\nThe Heighten The Hustle team`,
+        html: notifyHtml("Where to join your call", `<p>Hi ${esc(p.name)},</p><p>Here is where to join your ${esc(CALL_KIND_LABEL[slot.kind].toLowerCase())} (<strong>${esc(label)}</strong>) on <strong>${esc(when)}</strong>:</p><p>${esc(location)}</p>`, { href: `${appUrl()}${CALLS_PATH}`, label: "See your calls" }),
+      });
+      if (result.sent) emailed++;
+    }
+    refresh();
+    return { message: told.length ? `Saved. ${emailed} of ${told.length} emailed, all notified in the portal.` : "Saved.", error: "" };
+  } catch (error) {
+    console.error("setCallWhere failed:", error);
+    return { message: "", error: "Could not save it." };
+  }
+}

@@ -97,6 +97,7 @@ export function notificationFeed(who: Who): Promise<FeedItem[]> {
 /** Record that this person has looked at their notifications. */
 export async function markSeen(userId: number): Promise<void> {
   await soft("mark seen", async () => {
-    await db.insert(notificationSeen).values({ userId, seenAt: new Date() }).onConflictDoUpdate({ target: notificationSeen.userId, set: { seenAt: new Date() } });
+    // The database's clock, the same one that stamps new notifications.
+    await db.insert(notificationSeen).values({ userId, seenAt: sql`now()` }).onConflictDoUpdate({ target: notificationSeen.userId, set: { seenAt: sql`now()` } });
   }, undefined);
 }

@@ -38,6 +38,7 @@ export async function postAnnouncement(_prev: FormState, fd: FormData): Promise<
 
   try {
     await db.insert(announcements).values({ title, body, linkUrl: linkUrl || null, audience, authorId: me.id });
+    await markSeen(me.id); // your own post is not news to you
   } catch (error) {
     console.error("postAnnouncement failed:", error);
     return { message: "", error: "Could not post it. If this is the first time using this page, the database update may not have been run yet." };
