@@ -35,7 +35,9 @@ export async function cancelVideoMeeting(slot: Slot): Promise<void> {
  * Called when a call is booked (or a group call is posted).
  * slot.withUserIds are the team members on the call (see withIds in lib/calls.ts): invite each of them.
  * slot.kind "review" is the 15-minute application review meeting.
- * Google Calendar: add an event to the host's calendar with the attendee invited, return the event id.
+ * Google Calendar: add the event to the ONE shared "Heighten The Hustle" calendar (not each person's own),
+ * with the team members on the call and the attendee invited, and return the event id.
+ * Competition dates and deadlines should go on that same calendar: the portal's own view of it is /dashboard/admin/calendar.
  * Saved to call_slots.calendar_event_id (group) or call_bookings.calendar_event_id (one person).
  */
 export async function addCalendarEvent(slot: Slot, title: string, attendee: { name: string; email: string } | null): Promise<string | null> {

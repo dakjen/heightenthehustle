@@ -70,6 +70,7 @@ export default async function DashboardLayout({
       items: [
         ...(isAdminArea ? [{ href: "/dashboard/admin/support", label: "Support Requests" }] : []),
         ...(isAdminArea ? [{ href: "/dashboard/admin/meetings", label: "Calls" }] : []),
+        ...(isAdminArea ? [{ href: "/dashboard/admin/calendar", label: "Calendar" }] : []),
         ...(isAdminArea ? [{ href: "/dashboard/admin/documents", label: "Member Documents" }] : []),
         ...(isAdminArea ? [{ href: "/dashboard/admin/resources", label: "Manage Resources" }] : []),
         ...(isAdminArea ? [{ href: "/dashboard/admin/partners", label: "Partners & Referrals" }] : []),
