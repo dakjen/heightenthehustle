@@ -46,6 +46,7 @@ export function ApplyForm({ eventId, questions, businesses, accountBusinessName,
     return (
       <div className="space-y-3">
         <FormSuccess message={state.message} />
+        {<p className="text-gray-900"><strong>Next step:</strong> <a href="#review-call" className="font-semibold text-[#910000] underline">schedule your application review meeting</a>, a 15-minute call with Brittni and Dakotah.</p>}
         <p className="text-sm text-[#606060]">You can come back and update your answers until applications close.</p>
       </div>
     );

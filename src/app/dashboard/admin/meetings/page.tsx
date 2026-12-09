@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { canAccessAdminArea, requireUser } from "@/lib/auth";
-import { callContexts, teamCalls } from "@/lib/calls";
+import { callContexts, teamCalls, teamMembers } from "@/lib/calls";
 import { OpenTimesForm, TeamCalls } from "@/app/dashboard/meetings/MeetingsClient";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export const metadata = { title: "Calls" };
 export default async function CallsAdminPage() {
   const user = await requireUser();
   if (!canAccessAdminArea(user)) redirect("/dashboard");
-  const [calls, contexts] = await Promise.all([teamCalls(), callContexts()]);
+  const [calls, contexts, team] = await Promise.all([teamCalls(), callContexts(), teamMembers()]);
 
   return (
     <div className="space-y-10">
@@ -26,7 +26,7 @@ export default async function CallsAdminPage() {
 
       <section aria-labelledby="open-heading" className="hth-card p-6">
         <h2 id="open-heading" className="mb-5 text-3xl text-gray-900">Open call times</h2>
-        <OpenTimesForm contexts={contexts} />
+        <OpenTimesForm contexts={contexts} team={team} meId={user.id} />
       </section>
     </div>
   );

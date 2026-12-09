@@ -123,7 +123,7 @@ export async function submitApplication(_prev: FormState, fd: FormData): Promise
       );
     }
     refresh(eventId);
-    return { message: existing ? "Your application has been updated." : "Your application is in. We'll be in touch after applications close.", error: "" };
+    return { message: existing ? "Your application has been updated." : "Submitted! Your application is in.", error: "" };
   } catch (error) {
     console.error("submitApplication failed:", error);
     return { message: "", error: "We couldn't save your application just now. Nothing was lost on your side. Please try again." };

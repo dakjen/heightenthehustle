@@ -151,6 +151,17 @@ export default async function MemberPitchEventPage({ params }: { params: Promise
         </Card>
       )}
 
+      {application && !chosen && application.status !== "declined" && (
+        <CallsPanel
+          userId={user.id}
+          kind="review"
+          refId={id}
+          title="Schedule your application review meeting"
+          intro="Next step: book a 15-minute call with Brittni and Dakotah to go over your application."
+          empty="No meeting times are open yet. We'll notify you here and by email as soon as they are, and you can book one on this page."
+        />
+      )}
+
       {!application && phase === "upcoming" && (
         <Card title="Applications aren't open yet">
           <p className="text-gray-800">{settings?.applicationsOpenAt ? `You can apply here starting ${dateTime(settings.applicationsOpenAt)}.` : "We'll open applications soon. Check back here."}</p>

@@ -7,7 +7,11 @@ import { AddQuestionForm, ApplicationsReview, ConfirmSubmit, SettingsForm, type 
 import {
   PHASE_HELP, PHASE_LABEL, QUESTION_TYPES, dateTime, dateToEastern, daysUntil, eventDate, eventTitle, pitchPhase, type PitchPhase,
 } from "@/lib/pitch";
-import { applicationsFor, photosFor, questionsFor, settingsFor } from "@/lib/pitch-data";
+import { applicationsFor, budgetFor, photosFor, questionsFor, settingsFor } from "@/lib/pitch-data";
+import type { PitchBudgetItem } from "@/db/schema";
+import { changeBudgetItem } from "../budget-actions";
+import { BudgetItemForm } from "../BudgetClient";
+import { reviewMeetingsFor } from "@/lib/calls";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +23,9 @@ const TABS = [
   { key: "form", label: "Application form" },
   { key: "applications", label: "Applications" },
   { key: "results", label: "People and results" },
+  { key: "budget", label: "Budget" },
+  { key: "prizes", label: "Prizes" },
+  { key: "documents", label: "Documents" },
   { key: "photos", label: "Photos" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
@@ -40,6 +47,51 @@ function Panel({ title, count, empty, children }: { title: string; count: number
       </div>
       {count === 0 ? <p className="border-t border-gray-200 px-5 py-6 text-sm text-[#606060]">{empty}</p> : <div className="overflow-x-auto border-t border-gray-200">{children}</div>}
     </section>
+  );
+}
+
+const money = (cents: number) => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: cents % 100 === 0 ? 0 : 2 });
+
+/** One list in the Budget or Prizes tab: sponsorships, expenses or prizes. */
+function BudgetTable({ items, nameLabel, settled, unsettled, empty }: { items: PitchBudgetItem[]; nameLabel: string; settled: string; unsettled: string; empty: string }) {
+  if (items.length === 0) return <p className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-[#606060]">{empty}</p>;
+  return (
+    <div className="overflow-x-auto rounded-lg border border-gray-200">
+      <table className="w-full">
+        <thead className="bg-[#f6f6f6]">
+          <tr><th className={th}>{nameLabel}</th><th className={`${th} text-right`}>Amount</th><th className={th}>Check off</th><th className={th}>Link and notes</th><th className={th}><span className="sr-only">Actions</span></th></tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200">
+          {items.map((i) => (
+            <tr key={i.id}>
+              <td className={`${td} font-semibold`}>{i.name}</td>
+              <td className={`${td} whitespace-nowrap text-right tabular-nums`}>{money(i.amountCents)}</td>
+              <td className={td}>
+                {/* A box to check off: received, paid or given out. Click again to undo. */}
+                <form action={changeBudgetItem}>
+                  <input type="hidden" name="itemId" value={i.id} />
+                  <button type="submit" name="do" value="toggle" role="checkbox" aria-checked={i.isSettled} aria-label={`${i.name}: ${settled}`} className="group flex items-center gap-2 whitespace-nowrap py-1 text-sm">
+                    <span aria-hidden="true" className={`flex h-6 w-6 items-center justify-center rounded border-2 text-base font-bold leading-none ${i.isSettled ? "border-green-700 bg-green-700 text-white" : "border-gray-400 bg-white text-transparent group-hover:border-[#910000]"}`}>✓</span>
+                    <span className={i.isSettled ? "font-semibold text-green-900" : "text-[#4b4b4b]"}>{i.isSettled ? settled : unsettled}</span>
+                  </button>
+                </form>
+              </td>
+              <td className={`${td} max-w-xs`}>
+                {i.linkUrl && <a href={i.linkUrl} target="_blank" rel="noopener noreferrer" className="block break-all font-semibold text-[#910000] underline">{i.linkUrl.replace(/^https?:\/\//i, "").slice(0, 60)}</a>}
+                {i.notes && <p className="whitespace-pre-wrap text-[#4b4b4b]">{i.notes}</p>}
+                {!i.linkUrl && !i.notes && <span className="text-[#606060]">—</span>}
+              </td>
+              <td className={td}>
+                <form action={changeBudgetItem} className="flex flex-wrap justify-end gap-x-4 gap-y-1">
+                  <input type="hidden" name="itemId" value={i.id} />
+                  <ConfirmSubmit name="do" value="remove" question={`Remove "${i.name}"?`} className="py-1 text-sm text-[#606060] underline hover:text-[#910000]">Remove</ConfirmSubmit>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -73,7 +125,12 @@ export default async function PitchEventPage({ params, searchParams }: { params:
   const detail = await getPitchEventDetail(id);
   if (!detail) notFound();
   const { event, isPast, winners, people, submissions, businesses } = detail;
-  const [settings, questions, applications, photos] = await Promise.all([settingsFor(id), questionsFor(id), applicationsFor(id), photosFor(id)]);
+  const [settings, questions, applications, photos, reviewMeetings, budget] = await Promise.all([settingsFor(id), questionsFor(id), applicationsFor(id), photosFor(id), reviewMeetingsFor(id), budgetFor(id)]);
+  const sponsorships = budget.filter((b) => b.kind === "sponsorship");
+  const expenses = budget.filter((b) => b.kind === "expense");
+  const prizes = budget.filter((b) => b.kind === "prize");
+  const documents = budget.filter((b) => b.kind === "document");
+  const sum = (items: PitchBudgetItem[], settledOnly = false) => items.filter((i) => !settledOnly || i.isSettled).reduce((t, i) => t + i.amountCents, 0);
   const phase = pitchPhase(event, settings);
   const requested = (await searchParams).tab;
   const tab: TabKey = TABS.some((t) => t.key === requested) ? (requested as TabKey) : "overview";
@@ -110,6 +167,7 @@ export default async function PitchEventPage({ params, searchParams }: { params:
     ],
     files: a.files.map((f) => ({ id: f.id, label: f.label, fileName: f.fileName })),
     teamNotes: a.teamNotes ?? "",
+    reviewMeeting: reviewMeetings.get(a.userId) ?? "",
     chosenNotified: a.chosenNotifiedAt ? dateTime(a.chosenNotifiedAt) : "",
     scheduleSent: a.scheduleSentAt ? dateTime(a.scheduleSentAt) : "",
     deck: a.deckSubmittedAt ? { fileName: a.deckFileName ?? "Pitch deck", submitted: dateTime(a.deckSubmittedAt) } : null,
@@ -348,6 +406,81 @@ export default async function PitchEventPage({ params, searchParams }: { params:
             </Panel>
           )}
         </div>
+      )}
+
+      {tab === "budget" && (
+        <div className="space-y-8">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "Sponsorships", value: money(sum(sponsorships)), note: `${money(sum(sponsorships, true))} received so far` },
+              { label: "Expenses", value: money(sum(expenses)), note: `${money(sum(expenses, true))} paid so far` },
+              { label: "Prizes", value: money(sum(prizes)), note: "from the Prizes tab" },
+              { label: sum(sponsorships) - sum(expenses) - sum(prizes) < 0 ? "Short by" : "Left over", value: money(Math.abs(sum(sponsorships) - sum(expenses) - sum(prizes))), note: "sponsorships minus expenses and prizes" },
+            ].map((s) => (
+              <div key={s.label} className="hth-card p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#606060]">{s.label}</p>
+                <p className="mt-1 text-3xl text-gray-900">{s.value}</p>
+                <p className="mt-1 text-sm text-[#606060]">{s.note}</p>
+              </div>
+            ))}
+          </div>
+          <section className="hth-card space-y-4 p-6">
+            <div>
+              <h2 className="text-2xl text-gray-900">Sponsorships</h2>
+              <p className="mt-1 text-sm text-[#606060]">Money coming in. Only the team sees this tab.</p>
+            </div>
+            <BudgetTable items={sponsorships} nameLabel="Sponsor" settled="Received" unsettled="Pledged" empty="No sponsorships yet." />
+            <BudgetItemForm eventId={id} kind="sponsorship" />
+          </section>
+          <section className="hth-card space-y-4 p-6">
+            <div>
+              <h2 className="text-2xl text-gray-900">Expenses</h2>
+              <p className="mt-1 text-sm text-[#606060]">Money going out: venue, food, printing and so on. Prizes have their own tab.</p>
+            </div>
+            <BudgetTable items={expenses} nameLabel="For" settled="Paid" unsettled="Planned" empty="No expenses yet." />
+            <BudgetItemForm eventId={id} kind="expense" />
+          </section>
+        </div>
+      )}
+
+      {tab === "prizes" && (
+        <section className="hth-card space-y-4 p-6">
+          <div>
+            <h2 className="text-2xl text-gray-900">Prizes</h2>
+            <p className="mt-1 text-sm text-[#606060]">What the winners get. Total: <strong className="text-gray-900">{money(sum(prizes))}</strong>, {money(sum(prizes, true))} given out so far. Check each one off when it has been given out. Prizes count in the Budget tab. Only the team sees this.</p>
+          </div>
+          <BudgetTable items={prizes} nameLabel="Prize" settled="Given out" unsettled="Not given out yet" empty="No prizes yet." />
+          <BudgetItemForm eventId={id} kind="prize" />
+        </section>
+      )}
+
+      {tab === "documents" && (
+        <section className="hth-card space-y-4 p-6">
+          <div>
+            <h2 className="text-2xl text-gray-900">Documents</h2>
+            <p className="mt-1 text-sm text-[#606060]">Links to this competition&apos;s files and folders in Box or anywhere else: pitch decks, sponsor files, run of show. The files stay where they are. Only the team sees this.</p>
+          </div>
+          {documents.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-[#606060]">No document links yet.</p>
+          ) : (
+            <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200">
+              {documents.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 p-4">
+                  <div className="min-w-0">
+                    <a href={d.linkUrl ?? "#"} target="_blank" rel="noopener noreferrer" className="text-lg font-semibold text-[#910000] underline">{d.name}</a>
+                    <p className="break-all text-xs text-[#606060]">{(d.linkUrl ?? "").replace(/^https?:\/\//i, "").slice(0, 80)}</p>
+                    {d.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-[#4b4b4b]">{d.notes}</p>}
+                  </div>
+                  <form action={changeBudgetItem}>
+                    <input type="hidden" name="itemId" value={d.id} />
+                    <ConfirmSubmit name="do" value="remove" question={`Remove the link "${d.name}"? The file itself is not deleted.`} className="py-1 text-sm text-[#606060] underline hover:text-[#910000]">Remove</ConfirmSubmit>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+          <BudgetItemForm eventId={id} kind="document" />
+        </section>
       )}
 
       {tab === "photos" && (

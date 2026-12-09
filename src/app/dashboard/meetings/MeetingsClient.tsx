@@ -93,7 +93,7 @@ export function MemberCalls({ calls, showContext = true }: { calls: CallView[]; 
 
 // ---------- Team ----------
 
-export function OpenTimesForm({ contexts }: { contexts: { value: string; label: string; group: string }[] }) {
+export function OpenTimesForm({ contexts, team, meId }: { contexts: { value: string; label: string; group: string }[]; team: { id: number; name: string }[]; meId: number }) {
   const [state, action] = useActionState(openCallTimes, empty);
   const [context, setContext] = useState("");
   const [who, setWho] = useState("one");
@@ -118,12 +118,16 @@ export function OpenTimesForm({ contexts }: { contexts: { value: string; label: 
       // The fields clear themselves after a successful save, so read the choices from the form itself.
       onChange={(ev) => {
         const fd = new FormData(ev.currentTarget);
-        setContext(String(fd.get("context") ?? ""));
+        const next = String(fd.get("context") ?? "");
+        // Application review meetings are 15 minutes.
+        const length = ev.currentTarget.elements.namedItem("durationMin");
+        if (next !== context && next.startsWith("review:") && length instanceof HTMLSelectElement) length.value = "15";
+        setContext(next);
         setWho(String(fd.get("who") ?? "one"));
       }}
     >
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field name="context" label="What is the call for?" required error={e.context} className="sm:col-span-2" hint="Pitch competition: the people chosen to pitch can book. Support request: the member who asked. Class: everyone enrolled.">
+        <Field name="context" label="What is the call for?" required error={e.context} className="sm:col-span-2" hint="Application review: everyone who applied can book. Pitch prep: the people chosen to pitch. Support request: the member who asked. Class: everyone enrolled.">
           <select id="context" name="context" required defaultValue="" className={inputClass} aria-invalid={e.context ? true : undefined}>
             <option value="">Choose one…</option>
             {groups.map((g) => (
@@ -134,7 +138,16 @@ export function OpenTimesForm({ contexts }: { contexts: { value: string; label: 
           </select>
         </Field>
         <fieldset className="sm:col-span-2">
-          <legend className="mb-2 text-sm font-semibold text-gray-900">Who is on the call?</legend>
+          <legend className="mb-1 text-sm font-semibold text-gray-900">Who on the team is the call with?</legend>
+          <p className="mb-2 text-xs text-[#606060]">Members see these names. Everyone ticked is told when someone books. Tick more than one for a call with several of you.</p>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-900">
+            {team.map((t) => (
+              <label key={t.id} className="flex items-center gap-2"><input type="checkbox" name="with" value={t.id} defaultChecked={t.id === meId} className={checkboxClass} /> {t.name}{t.id === meId ? " (you)" : ""}</label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="sm:col-span-2">
+          <legend className="mb-2 text-sm font-semibold text-gray-900">Who is invited?</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-900">
             <label className="flex items-center gap-2"><input type="radio" name="who" value="one" defaultChecked /> One person at a time. They book a time.</label>
             <label className={`flex items-center gap-2 ${support ? "opacity-50" : ""}`}><input type="radio" name="who" value="group" disabled={support} /> The whole group together. No booking.</label>
@@ -222,7 +235,8 @@ export function TeamCalls({ calls }: { calls: CallView[] }) {
               {here.map((c) => (
                 <li key={c.slotId} className={`hth-card flex flex-wrap items-start justify-between gap-x-6 gap-y-2 p-4 ${c.isPast ? "opacity-70" : ""}`}>
                   <div className="min-w-0">
-                    <p className="font-semibold text-gray-900">{c.when} <span className="font-normal text-[#606060]">({c.durationMin} minutes{c.hostName ? `, ${c.hostName}` : ""})</span></p>
+                    <p className="font-semibold text-gray-900">{c.when} <span className="font-normal text-[#606060]">({c.durationMin} minutes)</span></p>
+                    <p className="text-sm text-gray-900"><span className="font-semibold">With:</span> {c.hostName ?? "nobody set"}</p>
                     {c.isGroup
                       ? <p className="text-sm text-gray-800">Group call</p>
                       : c.booked.length

@@ -7,7 +7,7 @@ import { callBookings, callSlots, users } from "@/db/schema";
 import { getSession } from "@/lib/session";
 import { isStaff, requireStaff } from "@/lib/auth";
 import { addCalendarEvent, cancelVideoMeeting, createVideoMeeting, removeCalendarEvent } from "@/lib/call-integrations";
-import { CALL_KINDS, CALL_KIND_LABEL, CALL_LENGTHS, contextLabels, eligibleUserIds } from "@/lib/calls";
+import { CALL_KINDS, CALL_KIND_LABEL, CALL_LENGTHS, REVIEW_MINUTES, contextLabels, eligibleUserIds, nameList, teamMembers, withIds } from "@/lib/calls";
 import { sendEmail } from "@/lib/email";
 import { notifyUser } from "@/lib/notifications";
 import { appUrl, esc, notifyHtml } from "@/lib/notify";
@@ -43,10 +43,16 @@ export async function openCallTimes(_prev: FormState, fd: FormData): Promise<For
   const from = text(fd, "from", 5);
   const to = text(fd, "to", 5);
   const length = Number(fd.get("durationMin"));
-  const durationMin = (CALL_LENGTHS as readonly number[]).includes(length) ? length : 30;
+  const durationMin = (CALL_LENGTHS as readonly number[]).includes(length) ? length : kind === "review" ? REVIEW_MINUTES : 30;
   const isGroup = fd.get("who") === "group" && kind !== "support";
   const location = text(fd, "location", 500);
   const note = text(fd, "note", 1000);
+
+  // Who on the team the call is with. Whoever opens the times is on it unless they choose otherwise.
+  const team = await teamMembers();
+  const picked = [...new Set(fd.getAll("with").map(Number))].filter((id) => team.some((t) => t.id === id));
+  const withUserIds = picked.length ? picked : [me.id];
+  const withNames = nameList(withUserIds.map((id) => team.find((t) => t.id === id)?.name ?? me.name));
 
   const fieldErrors: Record<string, string> = {};
   const label = (CALL_KINDS as readonly string[]).includes(kind) && Number.isInteger(refId) && refId > 0 ? await labelFor(kind, refId).catch(() => "") : "";
@@ -67,7 +73,7 @@ export async function openCallTimes(_prev: FormState, fd: FormData): Promise<For
   }
 
   try {
-    const made = await db.insert(callSlots).values(starts.map((startsAt) => ({ kind, refId, hostId: me.id, startsAt, durationMin, isGroup, location: location || null, note: note || null, createdById: me.id }))).returning();
+    const made = await db.insert(callSlots).values(starts.map((startsAt) => ({ kind, refId, hostId: withUserIds[0], withUserIds, startsAt, durationMin, isGroup, location: location || null, note: note || null, createdById: me.id }))).returning();
     const title = `${CALL_KIND_LABEL[kind]}: ${label}`;
     for (const slot of made) {
       // Zoom and Google Calendar plug in here. Both do nothing until they are connected.
@@ -84,7 +90,7 @@ export async function openCallTimes(_prev: FormState, fd: FormData): Promise<For
     const ids = await eligibleUserIds(kind, refId);
     const when = dateTime(starts[0]);
     const headline = isGroup ? `Call scheduled: ${label}` : `Pick a time for your call: ${label}`;
-    const body = isGroup ? `${when} (${durationMin} minutes)${location ? `\nWhere: ${location}` : ""}${note ? `\n${note}` : ""}` : `${CALL_KIND_LABEL[kind]} with ${me.name}. ${made.length} time${made.length === 1 ? "" : "s"} open${note ? `\n${note}` : ""}`;
+    const body = isGroup ? `${when} (${durationMin} minutes)\nWith ${withNames}${location ? `\nWhere: ${location}` : ""}${note ? `\n${note}` : ""}` : `${CALL_KIND_LABEL[kind]} with ${withNames}. ${made.length} time${made.length === 1 ? "" : "s"} open${note ? `\n${note}` : ""}`;
     await notifyUser(ids, { title: headline, body, href: CALLS_PATH });
     let emailed = 0;
     if (fd.get("tell") === "on") {
@@ -140,8 +146,9 @@ export async function bookCall(_prev: FormState, fd: FormData): Promise<FormStat
 
     const when = dateTime(slot.startsAt);
     const where = slot.videoJoinUrl ?? slot.location;
-    const [host] = slot.hostId ? await db.select({ name: users.name, email: users.email }).from(users).where(eq(users.id, slot.hostId)) : [];
-    const facts = `${when} (${slot.durationMin} minutes)${host ? `\nWith ${host.name}` : ""}${where ? `\nWhere: ${where}` : "\nWe'll send you the link or number before the call."}`;
+    const hosts = await people(withIds(slot));
+    const withWhom = hosts.length ? `\nWith ${nameList(hosts.map((h) => h.name))}` : "";
+    const facts = `${when} (${slot.durationMin} minutes)${withWhom}${where ? `\nWhere: ${where}` : "\nWe'll send you the link or number before the call."}`;
     await notifyUser(me.id, { title: `Call booked: ${label}`, body: facts, href: CALLS_PATH });
     await sendEmail({
       to: { email: me.email, name: me.name },
@@ -149,13 +156,14 @@ export async function bookCall(_prev: FormState, fd: FormData): Promise<FormStat
       text: `Hi ${me.name},\n\nYour ${CALL_KIND_LABEL[slot.kind].toLowerCase()} is booked.\n\n${facts}\n\nCan't make it? Cancel in the portal so someone else can take the time.\n\n${appUrl()}${CALLS_PATH}\n\nThe Heighten The Hustle team`,
       html: notifyHtml("Your call is booked", `<p>Hi ${esc(me.name)},</p><p>Your ${esc(CALL_KIND_LABEL[slot.kind].toLowerCase())} for <strong>${esc(label)}</strong> is booked.</p><p style="white-space:pre-wrap">${esc(facts)}</p><p>Can't make it? Cancel in the portal so someone else can take the time.</p>`, { href: `${appUrl()}${CALLS_PATH}`, label: "See your calls" }),
     });
-    if (host) {
-      await notifyUser([slot.hostId], { title: `${me.name} booked a call: ${label}`, body: when, href: "/dashboard/admin/meetings" });
+    // Everyone on the team who is on this call is told.
+    await notifyUser(hosts.map((h) => h.id), { title: `${me.name} booked a call: ${label}`, body: when, href: "/dashboard/admin/meetings" });
+    for (const host of hosts) {
       await sendEmail({
         to: { email: host.email, name: host.name },
         subject: `${me.name} booked a call: ${when}`,
-        text: `${me.name} booked a ${CALL_KIND_LABEL[slot.kind].toLowerCase()} with you.\n\n${label}\n${when} (${slot.durationMin} minutes)\n\n${appUrl()}/dashboard/admin/meetings`,
-        html: notifyHtml(`${esc(me.name)} booked a call`, `<p><strong>${esc(me.name)}</strong> booked a ${esc(CALL_KIND_LABEL[slot.kind].toLowerCase())} with you.</p><p><strong>${esc(label)}</strong><br/>${esc(when)} (${slot.durationMin} minutes)</p>`, { href: `${appUrl()}/dashboard/admin/meetings`, label: "See calls" }),
+        text: `${me.name} booked a ${CALL_KIND_LABEL[slot.kind].toLowerCase()} with ${hosts.length > 1 ? nameList(hosts.map((h) => h.name)) : "you"}.\n\n${label}\n${when} (${slot.durationMin} minutes)\n\n${appUrl()}/dashboard/admin/meetings`,
+        html: notifyHtml(`${esc(me.name)} booked a call`, `<p><strong>${esc(me.name)}</strong> booked a ${esc(CALL_KIND_LABEL[slot.kind].toLowerCase())} with ${hosts.length > 1 ? esc(nameList(hosts.map((h) => h.name))) : "you"}.</p><p><strong>${esc(label)}</strong><br/>${esc(when)} (${slot.durationMin} minutes)</p>`, { href: `${appUrl()}/dashboard/admin/meetings`, label: "See calls" }),
       });
     }
     refresh();
@@ -178,8 +186,8 @@ export async function cancelBooking(_prev: FormState, fd: FormData): Promise<For
     const [slot] = await db.select().from(callSlots).where(eq(callSlots.id, booking.slotId));
     await db.update(callBookings).set({ cancelledAt: new Date() }).where(eq(callBookings.id, id));
     await removeCalendarEvent(booking.calendarEventId);
-    if (slot?.hostId) {
-      await notifyUser(slot.hostId, { title: `${me.name} cancelled their call`, body: `${dateTime(slot.startsAt)}. The time is open again.`, href: "/dashboard/admin/meetings" });
+    if (slot) {
+      await notifyUser(withIds(slot), { title: `${me.name} cancelled their call`, body: `${dateTime(slot.startsAt)}. The time is open again.`, href: "/dashboard/admin/meetings" });
     }
     refresh();
     return { message: "Cancelled. You can pick another time.", error: "" };

@@ -397,6 +397,21 @@ export const pitchPhotos = pgTable('pitch_photos', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Budget for a competition: sponsorships (money in) and expenses (money out). Team only. */
+export const pitchBudgetItems = pgTable('pitch_budget_items', {
+  id: serial('id').primaryKey(),
+  competitionEventId: integer('competition_event_id').notNull().references(() => pitchCompetitionEvents.id, { onDelete: 'cascade' }),
+  kind: text('kind').notNull(), // sponsorship | expense | prize | document (a link to a file or folder, e.g. in Box; no amount)
+  name: text('name').notNull(), // the sponsor, or what the money is for
+  amountCents: integer('amount_cents').notNull().default(0),
+  isSettled: boolean('is_settled').notNull().default(false), // sponsorship: money received. expense: paid. prize: given out.
+  linkUrl: text('link_url'), // contract, invoice, receipt, sponsor page
+  notes: text('notes'),
+  createdById: integer('created_by_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('pitch_budget_items_event_idx').on(t.competitionEventId)]);
+export type PitchBudgetItem = typeof pitchBudgetItems.$inferSelect;
+
 // --- HTH curriculum cohorts + waitlist ---
 export const cohorts = pgTable('cohorts', {
   id: serial('id').primaryKey(),
@@ -847,6 +862,7 @@ export const callSlots = pgTable('call_slots', {
   kind: text('kind').notNull(),
   refId: integer('ref_id').notNull(),
   hostId: integer('host_id').references(() => users.id, { onDelete: 'set null' }),
+  withUserIds: integer('with_user_ids').array(), // every team member on the call; hostId is the first of them
   startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
   durationMin: integer('duration_min').notNull().default(30),
   isGroup: boolean('is_group').notNull().default(false),

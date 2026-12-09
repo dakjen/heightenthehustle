@@ -6,8 +6,8 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
-  pitchApplications, pitchCompetitionEvents, pitchEventSettings, pitchPhotos, pitchQuestions, users,
-  type PitchEventSettings, type PitchQuestion,
+  pitchApplications, pitchBudgetItems, pitchCompetitionEvents, pitchEventSettings, pitchPhotos, pitchQuestions, users,
+  type PitchBudgetItem, type PitchEventSettings, type PitchQuestion,
 } from "@/db/schema";
 import { pitchPhase, type PitchPhase } from "@/lib/pitch";
 
@@ -103,4 +103,9 @@ export async function tookPart(eventId: number, userId: number): Promise<boolean
   if (await myApplication(eventId, userId)) return true;
   const me = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { pitchEventIds: true } });
   return Boolean(me?.pitchEventIds?.includes(eventId));
+}
+
+/** Sponsorships and expenses for one competition, oldest first. */
+export async function budgetFor(eventId: number): Promise<PitchBudgetItem[]> {
+  return soft("budget", () => db.select().from(pitchBudgetItems).where(eq(pitchBudgetItems.competitionEventId, eventId)).orderBy(asc(pitchBudgetItems.id)), [] as PitchBudgetItem[]);
 }

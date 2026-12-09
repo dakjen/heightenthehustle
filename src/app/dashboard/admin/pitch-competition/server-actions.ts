@@ -1,7 +1,7 @@
 'use server';
 
 import { db } from "@/db";
-import { pitchCompetitionEvents, pitchSubmissions, businessToCompetition, pitchWinners, users } from "@/db/schema";
+import { pitchCompetitionEvents, pitchQuestions, pitchSubmissions, businessToCompetition, pitchWinners, users } from "@/db/schema";
 import { revalidatePath } from "next/cache";
 import { eq, inArray, sql } from "drizzle-orm";
 import { getSession } from "@/app/login/actions";
@@ -30,13 +30,19 @@ export async function createPitchCompetitionEvent(event: {
   const startDate = event.startDate ? new Date(event.startDate) : undefined;
   if (startDate && Number.isNaN(startDate.getTime())) throw new Error("That date isn't valid.");
 
-  await db.insert(pitchCompetitionEvents).values({
+  const [created] = await db.insert(pitchCompetitionEvents).values({
     name,
     description: event.description?.trim() || undefined,
     startDate,
     endDate: event.endDate ? new Date(event.endDate) : startDate,
     createdById: session.user.id,
-  });
+  }).returning({ id: pitchCompetitionEvents.id });
+
+  // Every application asks for a headshot and a logo. The team can change these with the other questions.
+  await db.insert(pitchQuestions).values([
+    { competitionEventId: created.id, position: 1, label: "Your headshot", help: "A clear photo of you. JPG or PNG.", type: "file", required: true },
+    { competitionEventId: created.id, position: 2, label: "Your business logo", help: "JPG or PNG.", type: "file", required: true },
+  ]).catch((error) => console.warn("Could not add the headshot and logo questions:", error));
 
   revalidatePath("/dashboard/admin/pitch-competition");
 }

@@ -33,6 +33,8 @@ export async function cancelVideoMeeting(slot: Slot): Promise<void> {
 
 /**
  * Called when a call is booked (or a group call is posted).
+ * slot.withUserIds are the team members on the call (see withIds in lib/calls.ts): invite each of them.
+ * slot.kind "review" is the 15-minute application review meeting.
  * Google Calendar: add an event to the host's calendar with the attendee invited, return the event id.
  * Saved to call_slots.calendar_event_id (group) or call_bookings.calendar_event_id (one person).
  */

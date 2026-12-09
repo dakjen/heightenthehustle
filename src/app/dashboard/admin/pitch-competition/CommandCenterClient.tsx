@@ -157,6 +157,7 @@ export interface ReviewApplication {
   answers: { label: string; value: string }[];
   files: { id: number; label: string; fileName: string }[];
   teamNotes: string;
+  reviewMeeting: string; // when their application review meeting is, if booked
   chosenNotified: string;
   scheduleSent: string;
   deck: { fileName: string; submitted: string } | null;
@@ -174,9 +175,10 @@ function NotesForm({ app }: { app: ReviewApplication }) {
   return (
     <form action={action} className="rounded-xl bg-amber-50 p-4">
       <input type="hidden" name="applicationId" value={app.id} />
-      <label htmlFor={`notes-${app.id}`} className="block text-sm font-semibold text-gray-900">Team notes</label>
-      <p className="text-xs text-[#606060]">Only the team sees these. The applicant never does.</p>
-      <textarea id={`notes-${app.id}`} name="teamNotes" rows={3} defaultValue={app.teamNotes} className={`${inputClass} mt-2`} />
+      <label htmlFor={`notes-${app.id}`} className="block text-lg font-semibold text-gray-900">Team notes</label>
+      <p className="text-xs text-[#606060]">For notes from the review meeting or anything else. Only the team sees these. The applicant never does.</p>
+      <p className="mt-2 text-sm text-gray-900"><span className="font-semibold">Application review meeting:</span> {app.reviewMeeting || "not booked yet"}</p>
+      <textarea id={`notes-${app.id}`} name="teamNotes" rows={6} defaultValue={app.teamNotes} className={`${inputClass} mt-2`} />
       <div className="mt-2 flex items-center gap-3">
         <SubmitButton pendingText="Saving…" className={secondaryButtonClass}>Save notes</SubmitButton>
         {state.message && !state.error && <span role="status" className="text-sm text-green-800">{state.message}</span>}
@@ -266,6 +268,7 @@ export function ApplicationsReview({ eventId, applications, hasSchedule, locked 
                   <span className="text-lg font-semibold text-gray-900">{app.businessName}</span>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[app.status] ?? STATUS_STYLE.submitted}`}>{APPLICATION_STATUS_LABEL[app.status] ?? app.status}</span>
                   {app.deck && <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-900">Final deck in</span>}
+                  {app.reviewMeeting && <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-900">Review meeting {app.reviewMeeting}</span>}
                   {app.teamNotes && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">Has notes</span>}
                 </span>
                 <span className="mt-0.5 block text-sm text-[#606060]">{app.applicant} · applied {app.submitted}</span>
@@ -277,6 +280,7 @@ export function ApplicationsReview({ eventId, applications, hasSchedule, locked 
 
             {open === app.id && (
               <div className="space-y-6 border-t border-gray-200 p-5">
+                <NotesForm app={app} />
                 <section>
                   <h4 className="mb-3 text-xl text-gray-900">Applicant</h4>
                   <Facts items={[{ label: "Name", value: app.applicant }, { label: "Email", value: app.email }, { label: "Phone", value: app.phone }]} />
@@ -317,7 +321,6 @@ export function ApplicationsReview({ eventId, applications, hasSchedule, locked 
                     </p>
                   </section>
                 )}
-                <NotesForm app={app} />
               </div>
             )}
           </li>
